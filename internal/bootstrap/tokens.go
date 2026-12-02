@@ -3,6 +3,8 @@ package bootstrap
 import (
 	"fmt"
 
+	pjwt "github.com/dz-market/platform/security/jwt"
+
 	"github.com/dz-market/svc-auth/internal/config"
 	"github.com/dz-market/svc-auth/internal/infrastructure/security/jwt"
 	"github.com/dz-market/svc-auth/internal/infrastructure/security/opaque"
@@ -16,7 +18,7 @@ type tokens struct {
 type access struct {
 	key      jwt.KeyPair
 	signer   *jwt.Signer
-	verifier *jwt.Verifier
+	verifier *pjwt.Verifier
 }
 
 func buildTokens(cfg config.Auth) (tokens, error) {
@@ -36,11 +38,11 @@ func buildTokens(cfg config.Auth) (tokens, error) {
 		return tokens{}, fmt.Errorf("create access token signer: %w", err)
 	}
 
-	accessVerifier, err := jwt.NewVerifier(
-		jwt.VerifierOptions{
-			Key:      accessKey,
-			Issuer:   cfg.Access.Issuer,
-			Audience: cfg.Access.Audience,
+	accessVerifier, err := pjwt.NewVerifier(
+		pjwt.VerifierOptions{
+			PublicKey: accessKey.Public,
+			Issuer:    cfg.Access.Issuer,
+			Audience:  cfg.Access.Audience,
 		},
 	)
 	if err != nil {

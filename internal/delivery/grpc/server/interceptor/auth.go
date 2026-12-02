@@ -11,6 +11,7 @@ import (
 	"google.golang.org/grpc/status"
 
 	"github.com/dz-market/platform/logctx"
+	pjwt "github.com/dz-market/platform/security/jwt"
 
 	"github.com/dz-market/svc-auth/internal/delivery/grpc/identity"
 )
@@ -20,7 +21,7 @@ const schemeBearer = "bearer"
 var errInvalidAccessToken = status.Error(codes.Unauthenticated, "invalid access token")
 
 type TokenVerifier interface {
-	Verify(token string) (userID, sessionID uuid.UUID, err error)
+	Verify(token string) (pjwt.Claims, error)
 }
 
 func Auth(verifier TokenVerifier) grpc.UnaryServerInterceptor {
@@ -31,14 +32,19 @@ func Auth(verifier TokenVerifier) grpc.UnaryServerInterceptor {
 				return nil, errInvalidAccessToken
 			}
 
-			userID, sessionID, err := verifier.Verify(token)
+			claims, err := verifier.Verify(token)
 			if err != nil {
+				return nil, errInvalidAccessToken
+			}
+
+			userID, err := uuid.Parse(claims.Subject)
+			if err != nil || claims.SessionID == uuid.Nil() {
 				return nil, errInvalidAccessToken
 			}
 
 			ctx = identity.With(
 				ctx, identity.Identity{
-					SessionID: sessionID,
+					SessionID: claims.SessionID,
 				},
 			)
 
