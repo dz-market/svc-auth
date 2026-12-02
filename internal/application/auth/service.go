@@ -67,7 +67,7 @@ type issuedTokens struct {
 func (s *Service) issueTokens(sess session.Session, now time.Time) (issuedTokens, error) {
 	accessTokenExpiresAt := now.Add(s.accessTokenTTL)
 
-	accessTokenValue, err := s.jwtSigner.Issue(sess.UserID, sess.ID, now, accessTokenExpiresAt)
+	accessTokenValue, err := s.jwtSigner.Sign(sess.UserID, sess.ID, now, accessTokenExpiresAt)
 	if err != nil {
 		return issuedTokens{}, fmt.Errorf("issue access token: %w", err)
 	}

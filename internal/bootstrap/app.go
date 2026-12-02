@@ -73,7 +73,7 @@ func buildApp(
 			RefreshTokens:   postgres.NewRefreshTokenRepository(q),
 			Outbox:          outboxRepo,
 			PasswordHasher:  passwordHasher,
-			JWTSigner:       tokens.access.issuer,
+			JWTSigner:       tokens.access.signer,
 			OpaqueGenerator: tokens.refresh,
 			AccessTokenTTL:  cfg.Auth.Access.TTL,
 			SessionTTL:      cfg.Auth.Session.TTL,

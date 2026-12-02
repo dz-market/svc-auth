@@ -47,12 +47,12 @@ func (_m *MockJWTSigner) EXPECT() *MockJWTSigner_Expecter {
 	return &MockJWTSigner_Expecter{mock: &_m.Mock}
 }
 
-// Issue provides a mock function for the type MockJWTSigner
-func (_mock *MockJWTSigner) Issue(userID uuid.UUID, sessionID uuid.UUID, issuedAt time.Time, expiresAt time.Time) (string, error) {
+// Sign provides a mock function for the type MockJWTSigner
+func (_mock *MockJWTSigner) Sign(userID uuid.UUID, sessionID uuid.UUID, issuedAt time.Time, expiresAt time.Time) (string, error) {
 	ret := _mock.Called(userID, sessionID, issuedAt, expiresAt)
 
 	if len(ret) == 0 {
-		panic("no return value specified for Issue")
+		panic("no return value specified for Sign")
 	}
 
 	var r0 string
@@ -73,21 +73,21 @@ func (_mock *MockJWTSigner) Issue(userID uuid.UUID, sessionID uuid.UUID, issuedA
 	return r0, r1
 }
 
-// MockJWTSigner_Issue_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Issue'
-type MockJWTSigner_Issue_Call struct {
+// MockJWTSigner_Sign_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Sign'
+type MockJWTSigner_Sign_Call struct {
 	*mock.Call
 }
 
-// Issue is a helper method to define mock.On call
+// Sign is a helper method to define mock.On call
 //   - userID uuid.UUID
 //   - sessionID uuid.UUID
 //   - issuedAt time.Time
 //   - expiresAt time.Time
-func (_e *MockJWTSigner_Expecter) Issue(userID any, sessionID any, issuedAt any, expiresAt any) *MockJWTSigner_Issue_Call {
-	return &MockJWTSigner_Issue_Call{Call: _e.mock.On("Issue", userID, sessionID, issuedAt, expiresAt)}
+func (_e *MockJWTSigner_Expecter) Sign(userID any, sessionID any, issuedAt any, expiresAt any) *MockJWTSigner_Sign_Call {
+	return &MockJWTSigner_Sign_Call{Call: _e.mock.On("Sign", userID, sessionID, issuedAt, expiresAt)}
 }
 
-func (_c *MockJWTSigner_Issue_Call) Run(run func(userID uuid.UUID, sessionID uuid.UUID, issuedAt time.Time, expiresAt time.Time)) *MockJWTSigner_Issue_Call {
+func (_c *MockJWTSigner_Sign_Call) Run(run func(userID uuid.UUID, sessionID uuid.UUID, issuedAt time.Time, expiresAt time.Time)) *MockJWTSigner_Sign_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 uuid.UUID
 		if args[0] != nil {
@@ -115,12 +115,12 @@ func (_c *MockJWTSigner_Issue_Call) Run(run func(userID uuid.UUID, sessionID uui
 	return _c
 }
 
-func (_c *MockJWTSigner_Issue_Call) Return(s string, err error) *MockJWTSigner_Issue_Call {
+func (_c *MockJWTSigner_Sign_Call) Return(s string, err error) *MockJWTSigner_Sign_Call {
 	_c.Call.Return(s, err)
 	return _c
 }
 
-func (_c *MockJWTSigner_Issue_Call) RunAndReturn(run func(userID uuid.UUID, sessionID uuid.UUID, issuedAt time.Time, expiresAt time.Time) (string, error)) *MockJWTSigner_Issue_Call {
+func (_c *MockJWTSigner_Sign_Call) RunAndReturn(run func(userID uuid.UUID, sessionID uuid.UUID, issuedAt time.Time, expiresAt time.Time) (string, error)) *MockJWTSigner_Sign_Call {
 	_c.Call.Return(run)
 	return _c
 }

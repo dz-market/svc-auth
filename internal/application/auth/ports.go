@@ -37,7 +37,7 @@ type PasswordHasher interface {
 }
 
 type JWTSigner interface {
-	Issue(userID, sessionID uuid.UUID, issuedAt, expiresAt time.Time) (string, error)
+	Sign(userID, sessionID uuid.UUID, issuedAt, expiresAt time.Time) (string, error)
 }
 
 type OpaqueGenerator interface {

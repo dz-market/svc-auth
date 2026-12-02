@@ -16,25 +16,25 @@ type Claims struct {
 	SessionID uuid.UUID `json:"sid"`
 }
 
-type IssuerOptions struct {
+type SignerOptions struct {
 	Key      KeyPair
 	Issuer   string
 	Audience []string
 }
 
-type Issuer struct {
+type Signer struct {
 	key      *rsa.PrivateKey
 	kid      string
 	issuer   string
 	audience []string
 }
 
-func NewIssuer(opts IssuerOptions) (*Issuer, error) {
+func NewSigner(opts SignerOptions) (*Signer, error) {
 	if opts.Key.Private == nil {
 		return nil, errors.New("private key is required")
 	}
 
-	return &Issuer{
+	return &Signer{
 		key:      opts.Key.Private,
 		kid:      opts.Key.ID,
 		issuer:   opts.Issuer,
@@ -42,14 +42,14 @@ func NewIssuer(opts IssuerOptions) (*Issuer, error) {
 	}, nil
 }
 
-func (i *Issuer) Issue(userID, sessionID uuid.UUID, issuedAt, expiresAt time.Time) (string, error) {
+func (s *Signer) Sign(userID, sessionID uuid.UUID, issuedAt, expiresAt time.Time) (string, error) {
 	token := jwtgo.NewWithClaims(
 		jwtgo.SigningMethodRS256, Claims{
 			SessionID: sessionID,
 			RegisteredClaims: jwtgo.RegisteredClaims{
-				Issuer:    i.issuer,
+				Issuer:    s.issuer,
 				Subject:   userID.String(),
-				Audience:  i.audience,
+				Audience:  s.audience,
 				ID:        uuid.NewV7().String(),
 				IssuedAt:  jwtgo.NewNumericDate(issuedAt),
 				NotBefore: jwtgo.NewNumericDate(issuedAt),
@@ -58,9 +58,9 @@ func (i *Issuer) Issue(userID, sessionID uuid.UUID, issuedAt, expiresAt time.Tim
 		},
 	)
 
-	token.Header["kid"] = i.kid
+	token.Header["kid"] = s.kid
 
-	signed, err := token.SignedString(i.key)
+	signed, err := token.SignedString(s.key)
 	if err != nil {
 		return "", fmt.Errorf("sign token: %w", err)
 	}

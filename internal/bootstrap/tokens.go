@@ -15,7 +15,7 @@ type tokens struct {
 
 type access struct {
 	key      jwt.KeyPair
-	issuer   *jwt.Issuer
+	signer   *jwt.Signer
 	verifier *jwt.Verifier
 }
 
@@ -25,15 +25,15 @@ func buildTokens(cfg config.Auth) (tokens, error) {
 		return tokens{}, fmt.Errorf("load access token key pair: %w", err)
 	}
 
-	accessIssuer, err := jwt.NewIssuer(
-		jwt.IssuerOptions{
+	accessSigner, err := jwt.NewSigner(
+		jwt.SignerOptions{
 			Key:      accessKey,
 			Issuer:   cfg.Access.Issuer,
 			Audience: cfg.Access.Audience,
 		},
 	)
 	if err != nil {
-		return tokens{}, fmt.Errorf("access token issuer: %w", err)
+		return tokens{}, fmt.Errorf("create access token signer: %w", err)
 	}
 
 	accessVerifier, err := jwt.NewVerifier(
@@ -47,19 +47,16 @@ func buildTokens(cfg config.Auth) (tokens, error) {
 		return tokens{}, fmt.Errorf("access token verifier: %w", err)
 	}
 
-	refreshGenerator, err := opaque.New(
+	refreshGenerator := opaque.New(
 		opaque.Options{
 			Length: cfg.Refresh.Length,
 		},
 	)
-	if err != nil {
-		return tokens{}, fmt.Errorf("refresh token generator: %w", err)
-	}
 
 	return tokens{
 		access: access{
 			key:      accessKey,
-			issuer:   accessIssuer,
+			signer:   accessSigner,
 			verifier: accessVerifier,
 		},
 		refresh: refreshGenerator,
