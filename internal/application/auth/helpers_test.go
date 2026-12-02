@@ -59,8 +59,8 @@ type testService struct {
 	sessions      *mocks.MockSessionRepository
 	outbox        *mocks.MockOutboxRepository
 	hasher        *mocks.MockPasswordHasher
-	issuer        *mocks.MockAccessTokenIssuer
-	generator     *mocks.MockRefreshTokenGenerator
+	issuer        *mocks.MockJWTSigner
+	generator     *mocks.MockOpaqueGenerator
 	tx            *mocks.MockTransactor
 }
 
@@ -74,24 +74,24 @@ func newTestService(t *testing.T) testService {
 		sessions:      mocks.NewMockSessionRepository(t),
 		outbox:        mocks.NewMockOutboxRepository(t),
 		hasher:        mocks.NewMockPasswordHasher(t),
-		issuer:        mocks.NewMockAccessTokenIssuer(t),
-		generator:     mocks.NewMockRefreshTokenGenerator(t),
+		issuer:        mocks.NewMockJWTSigner(t),
+		generator:     mocks.NewMockOpaqueGenerator(t),
 		tx:            mocks.NewMockTransactor(t),
 	}
 
 	s.service = auth.New(
 		auth.Options{
-			Tx:                    s.tx,
-			Users:                 s.users,
-			Sessions:              s.sessions,
-			RefreshTokens:         s.refreshTokens,
-			Outbox:                s.outbox,
-			PasswordHasher:        s.hasher,
-			AccessTokenIssuer:     s.issuer,
-			RefreshTokenGenerator: s.generator,
-			AccessTokenTTL:        accessTTL,
-			SessionTTL:            sessionTTL,
-			Log:                   slog.New(slog.DiscardHandler),
+			Tx:              s.tx,
+			Users:           s.users,
+			Sessions:        s.sessions,
+			RefreshTokens:   s.refreshTokens,
+			Outbox:          s.outbox,
+			PasswordHasher:  s.hasher,
+			JWTSigner:       s.issuer,
+			OpaqueGenerator: s.generator,
+			AccessTokenTTL:  accessTTL,
+			SessionTTL:      sessionTTL,
+			Log:             slog.New(slog.DiscardHandler),
 		},
 	)
 
