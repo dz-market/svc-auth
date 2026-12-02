@@ -45,6 +45,8 @@ github.com/dz-market/platform/logctx v0.1.0 h1:9Kk8Av+DR0/7Vxz9sU7qjdRdJ4Vr4rg3Q
 github.com/dz-market/platform/logctx v0.1.0/go.mod h1:EwduFz7/77zqRtaIVPpmyT36qtodXxuXkanVl8/0EWQ=
 github.com/dz-market/platform/logger v0.7.0 h1:kHZKngZTawQSl74tq8rn8OA4UiIArBMIIExPEpwfS/Q=
 github.com/dz-market/platform/logger v0.7.0/go.mod h1:UOyHb8D8Um9rvyTsofPA0uSTPvrWVJlA81gjiVsxFIk=
+github.com/dz-market/platform/security/jwt v0.1.0 h1:9jrRUZXhIQEva5C/C8YynnbEYK4cG4hmW7ylUyUNTQ0=
+github.com/dz-market/platform/security/jwt v0.1.0/go.mod h1:c8GiIdpzQPbyGG4o2+5B5/zHM3cnCPEPEPG96BEFxCU=
 github.com/dz-market/platform/vault v0.7.0 h1:JME3wHNByJ+r6IQWw6IU4BKHfUX7qj5qtu/SzTlThgg=
 github.com/dz-market/platform/vault v0.7.0/go.mod h1:pvgo3C6LPxCZs8xijjeUwYK13byFLqSVeDQmaOvXDU8=
 github.com/dz-market/protobuf v0.6.2 h1:VQnUXABm6L8nB8z5JJV5oThQ0NsPVS7fYwgZxsZh6jk=
@@ -76,8 +78,8 @@ github.com/go-viper/mapstructure/v2 v2.5.0/go.mod h1:oJDH3BJKyqBA2TXFhDsKDGDTlnd
 github.com/goccy/go-yaml v1.19.2 h1:PmFC1S6h8ljIz6gMRBopkjP1TVT7xuwrButHID66PoM=
 github.com/goccy/go-yaml v1.19.2/go.mod h1:XBurs7gK8ATbW4ZPGKgcbrY1Br56PdM69F7LkFRi1kA=
 github.com/godbus/dbus/v5 v5.0.4/go.mod h1:xhWf0FNVPg57R7Z0UbKHbJfkEywrmjJnf7w5xrFpKfA=
-github.com/golang-jwt/jwt/v5 v5.3.1 h1:kYf81DTWFe7t+1VvL7eS+jKFVWaUnK9cB1qbwn63YCY=
-github.com/golang-jwt/jwt/v5 v5.3.1/go.mod h1:fxCRLWMO43lRc8nhHWY6LGqRcf+1gQWArsqaEUEa5bE=
+github.com/golang-jwt/jwt/v5 v5.4.0 h1:jJN4zDEjOuLrf58D7fEGYMrWDiGczMt+IavHmCc8lvM=
+github.com/golang-jwt/jwt/v5 v5.4.0/go.mod h1:fxCRLWMO43lRc8nhHWY6LGqRcf+1gQWArsqaEUEa5bE=
 github.com/golang/mock v1.6.0 h1:ErTB+efbowRARo13NNdxyJji2egdxLGQhRaY+DUumQc=
 github.com/golang/mock v1.6.0/go.mod h1:p6yTPP+5HYm5mzsMV8JkE6ZKdX+/wYM6Hr+LicevLPs=
 github.com/golang/protobuf v1.5.4 h1:i7eJL8qZTpSEXOPTxNKhASYpMn+8e5Q6AdndVa1dWek=

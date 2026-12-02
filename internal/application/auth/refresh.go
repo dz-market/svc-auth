@@ -19,7 +19,7 @@ type RefreshOutput struct {
 }
 
 func (s *Service) Refresh(ctx context.Context, in RefreshInput) (RefreshOutput, error) {
-	rt, err := s.refreshTokens.ByHash(ctx, s.refreshTokenGenerator.Fingerprint(in.RefreshToken))
+	rt, err := s.refreshTokens.ByHash(ctx, s.opaqueGenerator.Fingerprint(in.RefreshToken))
 	if err != nil {
 		if errors.Is(err, session.ErrRefreshTokenNotFound) {
 			return RefreshOutput{}, session.ErrInvalidRefreshToken

@@ -59,8 +59,8 @@ type testService struct {
 	sessions      *mocks.MockSessionRepository
 	outbox        *mocks.MockOutboxRepository
 	hasher        *mocks.MockPasswordHasher
-	issuer        *mocks.MockAccessTokenIssuer
-	generator     *mocks.MockRefreshTokenGenerator
+	signer        *mocks.MockJWTSigner
+	generator     *mocks.MockOpaqueGenerator
 	tx            *mocks.MockTransactor
 }
 
@@ -74,35 +74,35 @@ func newTestService(t *testing.T) testService {
 		sessions:      mocks.NewMockSessionRepository(t),
 		outbox:        mocks.NewMockOutboxRepository(t),
 		hasher:        mocks.NewMockPasswordHasher(t),
-		issuer:        mocks.NewMockAccessTokenIssuer(t),
-		generator:     mocks.NewMockRefreshTokenGenerator(t),
+		signer:        mocks.NewMockJWTSigner(t),
+		generator:     mocks.NewMockOpaqueGenerator(t),
 		tx:            mocks.NewMockTransactor(t),
 	}
 
 	s.service = auth.New(
 		auth.Options{
-			Tx:                    s.tx,
-			Users:                 s.users,
-			Sessions:              s.sessions,
-			RefreshTokens:         s.refreshTokens,
-			Outbox:                s.outbox,
-			PasswordHasher:        s.hasher,
-			AccessTokenIssuer:     s.issuer,
-			RefreshTokenGenerator: s.generator,
-			AccessTokenTTL:        accessTTL,
-			SessionTTL:            sessionTTL,
-			Log:                   slog.New(slog.DiscardHandler),
+			Tx:              s.tx,
+			Users:           s.users,
+			Sessions:        s.sessions,
+			RefreshTokens:   s.refreshTokens,
+			Outbox:          s.outbox,
+			PasswordHasher:  s.hasher,
+			JWTSigner:       s.signer,
+			OpaqueGenerator: s.generator,
+			AccessTokenTTL:  accessTTL,
+			SessionTTL:      sessionTTL,
+			Log:             slog.New(slog.DiscardHandler),
 		},
 	)
 
 	return s
 }
 
-func expectAccessIssue(s testService) {
+func expectAccessTokenSigned(s testService) {
 	s.t.Helper()
 
-	s.issuer.EXPECT().
-		Issue(mock.Anything, mock.Anything, mock.Anything, mock.Anything).
+	s.signer.EXPECT().
+		Sign(mock.Anything, mock.Anything, mock.Anything, mock.Anything).
 		RunAndReturn(
 			func(userID, sessionID uuid.UUID, issuedAt, expiresAt time.Time) (string, error) {
 				assert.NotEqual(s.t, uuid.Nil(), userID)
@@ -124,7 +124,7 @@ func expectRefreshGenerate(s testService) {
 func expectTokensIssued(s testService) {
 	s.t.Helper()
 
-	expectAccessIssue(s)
+	expectAccessTokenSigned(s)
 	expectRefreshGenerate(s)
 }
 

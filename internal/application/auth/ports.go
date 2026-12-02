@@ -36,11 +36,11 @@ type PasswordHasher interface {
 	Verify(ctx context.Context, password, passwordHash string) (bool, error)
 }
 
-type AccessTokenIssuer interface {
-	Issue(userID, sessionID uuid.UUID, issuedAt, expiresAt time.Time) (string, error)
+type JWTSigner interface {
+	Sign(userID, sessionID uuid.UUID, issuedAt, expiresAt time.Time) (string, error)
 }
 
-type RefreshTokenGenerator interface {
+type OpaqueGenerator interface {
 	Generate() (string, []byte, error)
 	Fingerprint(value string) []byte
 }

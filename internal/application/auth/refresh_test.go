@@ -190,8 +190,8 @@ func TestService_Refresh(t *testing.T) {
 				expectSessionFound(s)
 				expectTokenMarkedUsed(s)
 
-				s.issuer.EXPECT().
-					Issue(mock.Anything, mock.Anything, mock.Anything, mock.Anything).
+				s.signer.EXPECT().
+					Sign(mock.Anything, mock.Anything, mock.Anything, mock.Anything).
 					Return("", errFailed)
 			},
 			wantErr: errFailed,
@@ -204,7 +204,7 @@ func TestService_Refresh(t *testing.T) {
 				expectTransaction(s)
 				expectSessionFound(s)
 				expectTokenMarkedUsed(s)
-				expectAccessIssue(s)
+				expectAccessTokenSigned(s)
 
 				s.generator.EXPECT().
 					Generate().

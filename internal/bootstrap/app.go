@@ -67,17 +67,17 @@ func buildApp(
 
 	authService := auth.New(
 		auth.Options{
-			Tx:                    tx,
-			Users:                 postgres.NewUserRepository(q),
-			Sessions:              postgres.NewSessionRepository(q),
-			RefreshTokens:         postgres.NewRefreshTokenRepository(q),
-			Outbox:                outboxRepo,
-			PasswordHasher:        passwordHasher,
-			AccessTokenIssuer:     tokens.access.issuer,
-			RefreshTokenGenerator: tokens.refresh,
-			AccessTokenTTL:        cfg.Auth.Access.TTL,
-			SessionTTL:            cfg.Auth.Session.TTL,
-			Log:                   log,
+			Tx:              tx,
+			Users:           postgres.NewUserRepository(q),
+			Sessions:        postgres.NewSessionRepository(q),
+			RefreshTokens:   postgres.NewRefreshTokenRepository(q),
+			Outbox:          outboxRepo,
+			PasswordHasher:  passwordHasher,
+			JWTSigner:       tokens.access.signer,
+			OpaqueGenerator: tokens.refresh,
+			AccessTokenTTL:  cfg.Auth.Access.TTL,
+			SessionTTL:      cfg.Auth.Session.TTL,
+			Log:             log,
 		},
 	)
 

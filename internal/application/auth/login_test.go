@@ -29,7 +29,7 @@ func TestService_Login(t *testing.T) {
 			setup: func(s testService) {
 				expectUserFound(s)
 				expectPasswordMatch(s)
-				expectAccessIssue(s)
+				expectAccessTokenSigned(s)
 				expectRefreshGenerate(s)
 				expectTransaction(s)
 				expectLoginPersistence(s)
@@ -91,8 +91,8 @@ func TestService_Login(t *testing.T) {
 				expectUserFound(s)
 				expectPasswordMatch(s)
 
-				s.issuer.EXPECT().
-					Issue(mock.Anything, mock.Anything, mock.Anything, mock.Anything).
+				s.signer.EXPECT().
+					Sign(mock.Anything, mock.Anything, mock.Anything, mock.Anything).
 					Return("", errFailed)
 			},
 			wantErr: errFailed,
@@ -102,7 +102,7 @@ func TestService_Login(t *testing.T) {
 			setup: func(s testService) {
 				expectUserFound(s)
 				expectPasswordMatch(s)
-				expectAccessIssue(s)
+				expectAccessTokenSigned(s)
 
 				s.generator.EXPECT().
 					Generate().
@@ -115,7 +115,7 @@ func TestService_Login(t *testing.T) {
 			setup: func(s testService) {
 				expectUserFound(s)
 				expectPasswordMatch(s)
-				expectAccessIssue(s)
+				expectAccessTokenSigned(s)
 				expectRefreshGenerate(s)
 
 				s.tx.EXPECT().
@@ -129,7 +129,7 @@ func TestService_Login(t *testing.T) {
 			setup: func(s testService) {
 				expectUserFound(s)
 				expectPasswordMatch(s)
-				expectAccessIssue(s)
+				expectAccessTokenSigned(s)
 				expectRefreshGenerate(s)
 				expectTransaction(s)
 
@@ -144,7 +144,7 @@ func TestService_Login(t *testing.T) {
 			setup: func(s testService) {
 				expectUserFound(s)
 				expectPasswordMatch(s)
-				expectAccessIssue(s)
+				expectAccessTokenSigned(s)
 				expectRefreshGenerate(s)
 				expectTransaction(s)
 

@@ -3,6 +3,8 @@ package bootstrap
 import (
 	"fmt"
 
+	pjwt "github.com/dz-market/platform/security/jwt"
+
 	"github.com/dz-market/svc-auth/internal/config"
 	"github.com/dz-market/svc-auth/internal/infrastructure/security/jwt"
 	"github.com/dz-market/svc-auth/internal/infrastructure/security/opaque"
@@ -15,8 +17,8 @@ type tokens struct {
 
 type access struct {
 	key      jwt.KeyPair
-	issuer   *jwt.Issuer
-	verifier *jwt.Verifier
+	signer   *jwt.Signer
+	verifier *pjwt.Verifier
 }
 
 func buildTokens(cfg config.Auth) (tokens, error) {
@@ -25,41 +27,38 @@ func buildTokens(cfg config.Auth) (tokens, error) {
 		return tokens{}, fmt.Errorf("load access token key pair: %w", err)
 	}
 
-	accessIssuer, err := jwt.NewIssuer(
-		jwt.IssuerOptions{
+	accessSigner, err := jwt.NewSigner(
+		jwt.SignerOptions{
 			Key:      accessKey,
 			Issuer:   cfg.Access.Issuer,
 			Audience: cfg.Access.Audience,
 		},
 	)
 	if err != nil {
-		return tokens{}, fmt.Errorf("access token issuer: %w", err)
+		return tokens{}, fmt.Errorf("create access token signer: %w", err)
 	}
 
-	accessVerifier, err := jwt.NewVerifier(
-		jwt.VerifierOptions{
-			Key:      accessKey,
-			Issuer:   cfg.Access.Issuer,
-			Audience: cfg.Access.Audience,
+	accessVerifier, err := pjwt.NewVerifier(
+		pjwt.VerifierOptions{
+			PublicKey: accessKey.Public,
+			Issuer:    cfg.Access.Issuer,
+			Audience:  cfg.Access.Audience,
 		},
 	)
 	if err != nil {
 		return tokens{}, fmt.Errorf("access token verifier: %w", err)
 	}
 
-	refreshGenerator, err := opaque.New(
+	refreshGenerator := opaque.New(
 		opaque.Options{
 			Length: cfg.Refresh.Length,
 		},
 	)
-	if err != nil {
-		return tokens{}, fmt.Errorf("refresh token generator: %w", err)
-	}
 
 	return tokens{
 		access: access{
 			key:      accessKey,
-			issuer:   accessIssuer,
+			signer:   accessSigner,
 			verifier: accessVerifier,
 		},
 		refresh: refreshGenerator,

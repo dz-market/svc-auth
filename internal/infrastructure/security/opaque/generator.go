@@ -15,10 +15,10 @@ type Generator struct {
 	length int
 }
 
-func New(opts Options) (*Generator, error) {
+func New(opts Options) *Generator {
 	return &Generator{
 		length: opts.Length,
-	}, nil
+	}
 }
 
 func (g *Generator) Generate() (value string, fingerprint []byte, err error) {
