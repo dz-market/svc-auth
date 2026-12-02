@@ -23,10 +23,10 @@ type SignerOptions struct {
 }
 
 type Signer struct {
-	key      *rsa.PrivateKey
-	kid      string
-	issuer   string
-	audience []string
+	privateKey *rsa.PrivateKey
+	kid        string
+	issuer     string
+	audience   []string
 }
 
 func NewSigner(opts SignerOptions) (*Signer, error) {
@@ -35,10 +35,10 @@ func NewSigner(opts SignerOptions) (*Signer, error) {
 	}
 
 	return &Signer{
-		key:      opts.Key.Private,
-		kid:      opts.Key.ID,
-		issuer:   opts.Issuer,
-		audience: opts.Audience,
+		privateKey: opts.Key.Private,
+		kid:        opts.Key.ID,
+		issuer:     opts.Issuer,
+		audience:   opts.Audience,
 	}, nil
 }
 
@@ -60,7 +60,7 @@ func (s *Signer) Sign(userID, sessionID uuid.UUID, issuedAt, expiresAt time.Time
 
 	token.Header["kid"] = s.kid
 
-	signed, err := token.SignedString(s.key)
+	signed, err := token.SignedString(s.privateKey)
 	if err != nil {
 		return "", fmt.Errorf("sign token: %w", err)
 	}
