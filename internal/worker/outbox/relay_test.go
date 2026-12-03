@@ -13,6 +13,8 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
+	"github.com/dz-market/platform/testkit/stub"
+
 	"github.com/dz-market/svc-auth/internal/worker/outbox"
 	"github.com/dz-market/svc-auth/internal/worker/outbox/mocks"
 )
@@ -34,7 +36,6 @@ var (
 
 type testRelay struct {
 	relay     *outbox.Relay
-	tx        *mocks.MockTransactor
 	publisher *mocks.MockPublisher
 	repo      *mocks.MockRepository
 }
@@ -53,23 +54,13 @@ func newTestRelayWithAvailability(t *testing.T, checkAvailability func(context.C
 	t.Helper()
 
 	r := testRelay{
-		tx:        mocks.NewMockTransactor(t),
 		publisher: mocks.NewMockPublisher(t),
 		repo:      mocks.NewMockRepository(t),
 	}
 
-	r.tx.EXPECT().
-		Do(mock.Anything, mock.Anything).
-		RunAndReturn(
-			func(ctx context.Context, fn func(context.Context) error) error {
-				return fn(ctx)
-			},
-		).
-		Maybe()
-
 	r.relay = outbox.New(
 		outbox.Options{
-			Tx:                r.tx,
+			TxManager:         &stub.TransactionManager{},
 			Repo:              r.repo,
 			Publisher:         r.publisher,
 			CheckAvailability: checkAvailability,

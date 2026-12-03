@@ -31,7 +31,6 @@ func TestService_Login(t *testing.T) {
 				expectPasswordMatch(s)
 				expectAccessTokenSigned(s)
 				expectRefreshGenerate(s)
-				expectTransaction(s)
 				expectLoginPersistence(s)
 			},
 			want: auth.LoginOutput{
@@ -118,9 +117,7 @@ func TestService_Login(t *testing.T) {
 				expectAccessTokenSigned(s)
 				expectRefreshGenerate(s)
 
-				s.tx.EXPECT().
-					Do(mock.Anything, mock.Anything).
-					Return(errFailed)
+				s.txManager.Err = errFailed
 			},
 			wantErr: errFailed,
 		},
@@ -131,7 +128,6 @@ func TestService_Login(t *testing.T) {
 				expectPasswordMatch(s)
 				expectAccessTokenSigned(s)
 				expectRefreshGenerate(s)
-				expectTransaction(s)
 
 				s.sessions.EXPECT().
 					Create(mock.Anything, mock.Anything).
@@ -146,7 +142,6 @@ func TestService_Login(t *testing.T) {
 				expectPasswordMatch(s)
 				expectAccessTokenSigned(s)
 				expectRefreshGenerate(s)
-				expectTransaction(s)
 
 				s.sessions.EXPECT().
 					Create(mock.Anything, mock.Anything).

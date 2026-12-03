@@ -46,7 +46,7 @@ func (s *Service) Login(ctx context.Context, in LoginInput) (LoginOutput, error)
 		return LoginOutput{}, err
 	}
 
-	err = s.tx.Do(
+	err = s.txManager.Do(
 		ctx, func(ctx context.Context) error {
 			if err := s.sessions.Create(ctx, issued.session); err != nil {
 				return err

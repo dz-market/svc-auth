@@ -45,6 +45,7 @@ type OpaqueGenerator interface {
 	Fingerprint(value string) []byte
 }
 
-type Transactor interface {
+//mockery:generate: false
+type TransactionManager interface {
 	Do(ctx context.Context, fn func(ctx context.Context) error) error
 }

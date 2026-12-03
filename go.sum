@@ -47,6 +47,8 @@ github.com/dz-market/platform/logger v0.7.0 h1:kHZKngZTawQSl74tq8rn8OA4UiIArBMII
 github.com/dz-market/platform/logger v0.7.0/go.mod h1:UOyHb8D8Um9rvyTsofPA0uSTPvrWVJlA81gjiVsxFIk=
 github.com/dz-market/platform/security/jwt v0.1.0 h1:9jrRUZXhIQEva5C/C8YynnbEYK4cG4hmW7ylUyUNTQ0=
 github.com/dz-market/platform/security/jwt v0.1.0/go.mod h1:c8GiIdpzQPbyGG4o2+5B5/zHM3cnCPEPEPG96BEFxCU=
+github.com/dz-market/platform/testkit v0.1.0 h1:FXfjHVRb8rdU5Q6dxl7g/kY/10MGb2pIno558poMMEY=
+github.com/dz-market/platform/testkit v0.1.0/go.mod h1:OEBzTgYk8ai8DENPxp4460NwKdvj31IqI9fhUtXvwaQ=
 github.com/dz-market/platform/vault v0.7.0 h1:JME3wHNByJ+r6IQWw6IU4BKHfUX7qj5qtu/SzTlThgg=
 github.com/dz-market/platform/vault v0.7.0/go.mod h1:pvgo3C6LPxCZs8xijjeUwYK13byFLqSVeDQmaOvXDU8=
 github.com/dz-market/protobuf v0.6.2 h1:VQnUXABm6L8nB8z5JJV5oThQ0NsPVS7fYwgZxsZh6jk=

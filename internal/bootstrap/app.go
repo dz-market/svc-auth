@@ -66,7 +66,7 @@ func buildApp(
 
 	authService := auth.New(
 		auth.Options{
-			Tx:              tx,
+			TxManager:       tx,
 			Users:           postgres.NewUserRepository(postgresPool),
 			Sessions:        postgres.NewSessionRepository(postgresPool),
 			RefreshTokens:   postgres.NewRefreshTokenRepository(postgresPool),
@@ -82,7 +82,7 @@ func buildApp(
 
 	relay := outbox.New(
 		outbox.Options{
-			Tx:                tx,
+			TxManager:         tx,
 			Repo:              outboxRepo,
 			Publisher:         producer.New(kafkaProducerClient),
 			CheckAvailability: kafkaProducerClient.Ping,

@@ -30,7 +30,7 @@ func (s *Service) Refresh(ctx context.Context, in RefreshInput) (RefreshOutput, 
 
 	var issued issuedTokens
 
-	err = s.tx.Do(
+	err = s.txManager.Do(
 		ctx, func(ctx context.Context) error {
 			sess, err := s.sessions.ByID(ctx, rt.SessionID)
 			if err != nil {

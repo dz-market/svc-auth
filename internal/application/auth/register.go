@@ -34,7 +34,7 @@ func (s *Service) Register(ctx context.Context, in RegisterInput) (RegisterOutpu
 		return RegisterOutput{}, err
 	}
 
-	err = s.tx.Do(
+	err = s.txManager.Do(
 		ctx, func(ctx context.Context) error {
 			if err := s.users.Create(ctx, u); err != nil {
 				return err
