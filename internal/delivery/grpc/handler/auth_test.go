@@ -42,7 +42,7 @@ const (
 //nolint:gochecknoglobals // test fixtures
 var (
 	fixedNow  = time.Date(2000, time.January, 1, 0, 0, 0, 0, time.UTC)
-	sessionID = uuid.NewV7()
+	sessionID = uuid.NewV4()
 
 	errFailed = errors.New("failed")
 )

@@ -15,7 +15,7 @@ type RefreshToken struct {
 
 func NewRefreshToken(sessionID uuid.UUID, hash []byte, now time.Time) RefreshToken {
 	return RefreshToken{
-		ID:        uuid.NewV7(),
+		ID:        uuid.NewV4(),
 		SessionID: sessionID,
 		Hash:      hash,
 		IssuedAt:  now,
