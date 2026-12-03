@@ -22,7 +22,6 @@ func TestService_Logout(t *testing.T) {
 		{
 			name: "success",
 			setup: func(s testService) {
-				expectTransaction(s)
 				expectSessionFound(s)
 				expectSessionRevoked(s)
 				expectSessionTokensMarkedUsed(s)
@@ -31,17 +30,13 @@ func TestService_Logout(t *testing.T) {
 		{
 			name: "transaction error",
 			setup: func(s testService) {
-				s.txManager.EXPECT().
-					Do(mock.Anything, mock.Anything).
-					Return(errFailed)
+				s.txManager.Err = errFailed
 			},
 			wantErr: errFailed,
 		},
 		{
 			name: "find session error",
 			setup: func(s testService) {
-				expectTransaction(s)
-
 				s.sessions.EXPECT().
 					ByID(mock.Anything, storedSession.ID).
 					Return(session.Session{}, errFailed)
@@ -51,7 +46,6 @@ func TestService_Logout(t *testing.T) {
 		{
 			name: "revoke session error",
 			setup: func(s testService) {
-				expectTransaction(s)
 				expectSessionFound(s)
 
 				s.sessions.EXPECT().
@@ -63,7 +57,6 @@ func TestService_Logout(t *testing.T) {
 		{
 			name: "mark session refresh tokens used error",
 			setup: func(s testService) {
-				expectTransaction(s)
 				expectSessionFound(s)
 				expectSessionRevoked(s)
 

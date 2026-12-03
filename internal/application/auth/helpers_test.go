@@ -1,7 +1,6 @@
 package auth_test
 
 import (
-	"context"
 	"errors"
 	"log/slog"
 	"testing"
@@ -10,6 +9,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
+
+	"github.com/dz-market/platform/testkit/stub"
 
 	"github.com/dz-market/svc-auth/internal/application/auth"
 	"github.com/dz-market/svc-auth/internal/application/auth/mocks"
@@ -61,7 +62,7 @@ type testService struct {
 	hasher        *mocks.MockPasswordHasher
 	signer        *mocks.MockJWTSigner
 	generator     *mocks.MockOpaqueGenerator
-	txManager     *mocks.MockTransactionManager
+	txManager     *stub.TransactionManager
 }
 
 func newTestService(t *testing.T) testService {
@@ -76,7 +77,7 @@ func newTestService(t *testing.T) testService {
 		hasher:        mocks.NewMockPasswordHasher(t),
 		signer:        mocks.NewMockJWTSigner(t),
 		generator:     mocks.NewMockOpaqueGenerator(t),
-		txManager:     mocks.NewMockTransactionManager(t),
+		txManager:     &stub.TransactionManager{},
 	}
 
 	s.service = auth.New(
@@ -132,16 +133,4 @@ func expectSessionFound(s testService) {
 	s.sessions.EXPECT().
 		ByID(mock.Anything, storedSession.ID).
 		Return(storedSession, nil)
-}
-
-func expectTransaction(s testService) {
-	s.t.Helper()
-
-	s.txManager.EXPECT().
-		Do(mock.Anything, mock.Anything).
-		RunAndReturn(
-			func(ctx context.Context, fn func(context.Context) error) error {
-				return fn(ctx)
-			},
-		)
 }

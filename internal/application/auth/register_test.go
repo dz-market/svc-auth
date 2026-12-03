@@ -29,7 +29,6 @@ func TestService_Register(t *testing.T) {
 			setup: func(s testService) {
 				expectPasswordHash(s)
 				expectTokensIssued(s)
-				expectTransaction(s)
 				expectPersistence(s)
 			},
 			want: auth.RegisterOutput{
@@ -81,9 +80,7 @@ func TestService_Register(t *testing.T) {
 				expectPasswordHash(s)
 				expectTokensIssued(s)
 
-				s.txManager.EXPECT().
-					Do(mock.Anything, mock.Anything).
-					Return(errFailed)
+				s.txManager.Err = errFailed
 			},
 			wantErr: errFailed,
 		},
@@ -92,7 +89,6 @@ func TestService_Register(t *testing.T) {
 			setup: func(s testService) {
 				expectPasswordHash(s)
 				expectTokensIssued(s)
-				expectTransaction(s)
 
 				s.users.EXPECT().
 					Create(mock.Anything, mock.Anything).
@@ -105,7 +101,6 @@ func TestService_Register(t *testing.T) {
 			setup: func(s testService) {
 				expectPasswordHash(s)
 				expectTokensIssued(s)
-				expectTransaction(s)
 
 				s.users.EXPECT().
 					Create(mock.Anything, mock.Anything).
@@ -122,7 +117,6 @@ func TestService_Register(t *testing.T) {
 			setup: func(s testService) {
 				expectPasswordHash(s)
 				expectTokensIssued(s)
-				expectTransaction(s)
 
 				s.users.EXPECT().
 					Create(mock.Anything, mock.Anything).
@@ -143,7 +137,6 @@ func TestService_Register(t *testing.T) {
 			setup: func(s testService) {
 				expectPasswordHash(s)
 				expectTokensIssued(s)
-				expectTransaction(s)
 
 				s.users.EXPECT().
 					Create(mock.Anything, mock.Anything).

@@ -44,7 +44,6 @@ func TestService_Refresh(t *testing.T) {
 				expectRefreshTokenFound(s)
 				expectSessionFound(s)
 				expectTokensIssued(s)
-				expectTransaction(s)
 				expectTokenMarkedUsed(s)
 				expectRefreshPersistence(s)
 			},
@@ -87,9 +86,7 @@ func TestService_Refresh(t *testing.T) {
 				expectFingerprint(s)
 				expectRefreshTokenFound(s)
 
-				s.txManager.EXPECT().
-					Do(mock.Anything, mock.Anything).
-					Return(errFailed)
+				s.txManager.Err = errFailed
 			},
 			wantErr: errFailed,
 		},
@@ -98,7 +95,6 @@ func TestService_Refresh(t *testing.T) {
 			setup: func(s testService) {
 				expectFingerprint(s)
 				expectRefreshTokenFound(s)
-				expectTransaction(s)
 
 				s.sessions.EXPECT().
 					ByID(mock.Anything, storedSession.ID).
@@ -111,7 +107,6 @@ func TestService_Refresh(t *testing.T) {
 			setup: func(s testService) {
 				expectFingerprint(s)
 				expectRefreshTokenFound(s)
-				expectTransaction(s)
 
 				s.sessions.EXPECT().
 					ByID(mock.Anything, storedSession.ID).
@@ -124,7 +119,6 @@ func TestService_Refresh(t *testing.T) {
 			setup: func(s testService) {
 				expectFingerprint(s)
 				expectRefreshTokenFound(s)
-				expectTransaction(s)
 
 				revokedAt := fixedNow
 
@@ -142,7 +136,6 @@ func TestService_Refresh(t *testing.T) {
 			setup: func(s testService) {
 				expectFingerprint(s)
 				expectRefreshTokenFound(s)
-				expectTransaction(s)
 
 				expired := storedSession
 				expired.ExpiresAt = fixedNow
@@ -158,7 +151,6 @@ func TestService_Refresh(t *testing.T) {
 			setup: func(s testService) {
 				expectFingerprint(s)
 				expectRefreshTokenFound(s)
-				expectTransaction(s)
 				expectSessionFound(s)
 
 				s.refreshTokens.EXPECT().
@@ -172,7 +164,6 @@ func TestService_Refresh(t *testing.T) {
 			setup: func(s testService) {
 				expectFingerprint(s)
 				expectRefreshTokenFound(s)
-				expectTransaction(s)
 				expectSessionFound(s)
 
 				s.refreshTokens.EXPECT().
@@ -186,7 +177,6 @@ func TestService_Refresh(t *testing.T) {
 			setup: func(s testService) {
 				expectFingerprint(s)
 				expectRefreshTokenFound(s)
-				expectTransaction(s)
 				expectSessionFound(s)
 				expectTokenMarkedUsed(s)
 
@@ -201,7 +191,6 @@ func TestService_Refresh(t *testing.T) {
 			setup: func(s testService) {
 				expectFingerprint(s)
 				expectRefreshTokenFound(s)
-				expectTransaction(s)
 				expectSessionFound(s)
 				expectTokenMarkedUsed(s)
 				expectAccessTokenSigned(s)
@@ -217,7 +206,6 @@ func TestService_Refresh(t *testing.T) {
 			setup: func(s testService) {
 				expectFingerprint(s)
 				expectRefreshTokenFound(s)
-				expectTransaction(s)
 				expectSessionFound(s)
 				expectTokenMarkedUsed(s)
 				expectTokensIssued(s)
