@@ -6,11 +6,12 @@ import (
 	"time"
 	"uuid"
 
+	trmpgx "github.com/avito-tech/go-transaction-manager/drivers/pgxv5/v2"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	ppostgres "github.com/dz-market/platform/database/postgres"
 	autheventsv1 "github.com/dz-market/protobuf/gen/go/auth/events/v1"
 
 	"github.com/dz-market/svc-auth/internal/application/auth"
@@ -26,16 +27,18 @@ var (
 )
 
 type OutboxRepository struct {
-	q ppostgres.Querier
+	pool *pgxpool.Pool
 }
 
-func NewOutboxRepository(q ppostgres.Querier) *OutboxRepository {
+func NewOutboxRepository(pool *pgxpool.Pool) *OutboxRepository {
 	return &OutboxRepository{
-		q: q,
+		pool: pool,
 	}
 }
 
 func (r *OutboxRepository) AddUserRegistered(ctx context.Context, e user.Registered) error {
+	db := trmpgx.DefaultCtxGetter.DefaultTrOrDB(ctx, r.pool)
+
 	payload, err := proto.Marshal(
 		autheventsv1.UserRegistered_builder{
 			EventId:      new(e.EventID.String()),
@@ -52,7 +55,7 @@ func (r *OutboxRepository) AddUserRegistered(ctx context.Context, e user.Registe
 		VALUES ($1, $2, $3, $4)
 	`
 
-	if _, err := r.q.Exec(ctx, query, e.EventID, userRegisteredTopic, e.UserID.String(), payload); err != nil {
+	if _, err := db.Exec(ctx, query, e.EventID, userRegisteredTopic, e.UserID.String(), payload); err != nil {
 		return fmt.Errorf("add user registered to outbox: %w", err)
 	}
 
@@ -60,6 +63,8 @@ func (r *OutboxRepository) AddUserRegistered(ctx context.Context, e user.Registe
 }
 
 func (r *OutboxRepository) Unpublished(ctx context.Context, limit int, now time.Time) ([]outbox.Message, error) {
+	db := trmpgx.DefaultCtxGetter.DefaultTrOrDB(ctx, r.pool)
+
 	const query = `
 		SELECT id, topic, key, payload, attempts
 		FROM outbox
@@ -71,7 +76,7 @@ func (r *OutboxRepository) Unpublished(ctx context.Context, limit int, now time.
 		FOR UPDATE SKIP LOCKED
 	`
 
-	rows, err := r.q.Query(ctx, query, limit, now)
+	rows, err := db.Query(ctx, query, limit, now)
 	if err != nil {
 		return nil, fmt.Errorf("query unpublished outbox: %w", err)
 	}
@@ -93,13 +98,15 @@ func (r *OutboxRepository) Unpublished(ctx context.Context, limit int, now time.
 }
 
 func (r *OutboxRepository) MarkPublished(ctx context.Context, ids []uuid.UUID, at time.Time) error {
+	db := trmpgx.DefaultCtxGetter.DefaultTrOrDB(ctx, r.pool)
+
 	const query = `
 		UPDATE outbox
 		SET published_at = $2
 		WHERE id = ANY($1)
 	`
 
-	if _, err := r.q.Exec(ctx, query, ids, at); err != nil {
+	if _, err := db.Exec(ctx, query, ids, at); err != nil {
 		return fmt.Errorf("mark outbox published: %w", err)
 	}
 
@@ -107,6 +114,8 @@ func (r *OutboxRepository) MarkPublished(ctx context.Context, ids []uuid.UUID, a
 }
 
 func (r *OutboxRepository) MarkFailed(ctx context.Context, failures []outbox.Failure, at time.Time) error {
+	db := trmpgx.DefaultCtxGetter.DefaultTrOrDB(ctx, r.pool)
+
 	const query = `
 		UPDATE outbox
 		SET attempts = attempts + 1,
@@ -125,7 +134,7 @@ func (r *OutboxRepository) MarkFailed(ctx context.Context, failures []outbox.Fai
 			retryAt = &f.RetryAt
 		}
 
-		if _, err := r.q.Exec(ctx, query, f.ID, f.Err, retryAt, failedAt); err != nil {
+		if _, err := db.Exec(ctx, query, f.ID, f.Err, retryAt, failedAt); err != nil {
 			return fmt.Errorf("mark outbox failed: %w", err)
 		}
 	}

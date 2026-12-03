@@ -7,30 +7,32 @@ import (
 	"time"
 	"uuid"
 
+	trmpgx "github.com/avito-tech/go-transaction-manager/drivers/pgxv5/v2"
 	"github.com/jackc/pgx/v5"
-
-	ppostgres "github.com/dz-market/platform/database/postgres"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/dz-market/svc-auth/internal/domain/session"
 )
 
 type SessionRepository struct {
-	q ppostgres.Querier
+	pool *pgxpool.Pool
 }
 
-func NewSessionRepository(q ppostgres.Querier) *SessionRepository {
+func NewSessionRepository(pool *pgxpool.Pool) *SessionRepository {
 	return &SessionRepository{
-		q: q,
+		pool: pool,
 	}
 }
 
 func (r *SessionRepository) Create(ctx context.Context, s session.Session) error {
+	db := trmpgx.DefaultCtxGetter.DefaultTrOrDB(ctx, r.pool)
+
 	const query = `
 		INSERT INTO sessions (id, user_id, created_at, expires_at)
 		VALUES ($1, $2, $3, $4)
 	`
 
-	if _, err := r.q.Exec(ctx, query, s.ID, s.UserID, s.CreatedAt, s.ExpiresAt); err != nil {
+	if _, err := db.Exec(ctx, query, s.ID, s.UserID, s.CreatedAt, s.ExpiresAt); err != nil {
 		return fmt.Errorf("create session: %w", err)
 	}
 
@@ -38,6 +40,8 @@ func (r *SessionRepository) Create(ctx context.Context, s session.Session) error
 }
 
 func (r *SessionRepository) ByID(ctx context.Context, id uuid.UUID) (session.Session, error) {
+	db := trmpgx.DefaultCtxGetter.DefaultTrOrDB(ctx, r.pool)
+
 	const query = `
 		SELECT id, user_id, created_at, expires_at, revoked_at
 		FROM sessions
@@ -47,7 +51,7 @@ func (r *SessionRepository) ByID(ctx context.Context, id uuid.UUID) (session.Ses
 
 	var s session.Session
 
-	err := r.q.
+	err := db.
 		QueryRow(ctx, query, id).
 		Scan(&s.ID, &s.UserID, &s.CreatedAt, &s.ExpiresAt, &s.RevokedAt)
 	if err != nil {
@@ -62,13 +66,15 @@ func (r *SessionRepository) ByID(ctx context.Context, id uuid.UUID) (session.Ses
 }
 
 func (r *SessionRepository) Revoke(ctx context.Context, id uuid.UUID, revokedAt time.Time) error {
+	db := trmpgx.DefaultCtxGetter.DefaultTrOrDB(ctx, r.pool)
+
 	const query = `
 		UPDATE sessions
 		SET revoked_at = $1
 		WHERE id = $2 AND revoked_at IS NULL
 	`
 
-	if _, err := r.q.Exec(ctx, query, revokedAt, id); err != nil {
+	if _, err := db.Exec(ctx, query, revokedAt, id); err != nil {
 		return fmt.Errorf("revoke session: %w", err)
 	}
 

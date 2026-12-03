@@ -7,30 +7,32 @@ import (
 	"time"
 	"uuid"
 
+	trmpgx "github.com/avito-tech/go-transaction-manager/drivers/pgxv5/v2"
 	"github.com/jackc/pgx/v5"
-
-	ppostgres "github.com/dz-market/platform/database/postgres"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/dz-market/svc-auth/internal/domain/session"
 )
 
 type RefreshTokenRepository struct {
-	q ppostgres.Querier
+	pool *pgxpool.Pool
 }
 
-func NewRefreshTokenRepository(q ppostgres.Querier) *RefreshTokenRepository {
+func NewRefreshTokenRepository(pool *pgxpool.Pool) *RefreshTokenRepository {
 	return &RefreshTokenRepository{
-		q: q,
+		pool: pool,
 	}
 }
 
 func (r *RefreshTokenRepository) Create(ctx context.Context, t session.RefreshToken) error {
+	db := trmpgx.DefaultCtxGetter.DefaultTrOrDB(ctx, r.pool)
+
 	const query = `
 		INSERT INTO refresh_tokens (id, session_id, token_hash, issued_at)
 		VALUES ($1, $2, $3, $4)
 	`
 
-	if _, err := r.q.Exec(ctx, query, t.ID, t.SessionID, t.Hash, t.IssuedAt); err != nil {
+	if _, err := db.Exec(ctx, query, t.ID, t.SessionID, t.Hash, t.IssuedAt); err != nil {
 		return fmt.Errorf("create refresh token: %w", err)
 	}
 
@@ -38,6 +40,8 @@ func (r *RefreshTokenRepository) Create(ctx context.Context, t session.RefreshTo
 }
 
 func (r *RefreshTokenRepository) ByHash(ctx context.Context, hash []byte) (session.RefreshToken, error) {
+	db := trmpgx.DefaultCtxGetter.DefaultTrOrDB(ctx, r.pool)
+
 	const query = `
 		SELECT id, session_id, token_hash, issued_at, used_at
 		FROM refresh_tokens
@@ -46,7 +50,7 @@ func (r *RefreshTokenRepository) ByHash(ctx context.Context, hash []byte) (sessi
 
 	var rt session.RefreshToken
 
-	err := r.q.
+	err := db.
 		QueryRow(ctx, query, hash).
 		Scan(&rt.ID, &rt.SessionID, &rt.Hash, &rt.IssuedAt, &rt.UsedAt)
 	if err != nil {
@@ -61,13 +65,15 @@ func (r *RefreshTokenRepository) ByHash(ctx context.Context, hash []byte) (sessi
 }
 
 func (r *RefreshTokenRepository) MarkUsed(ctx context.Context, id uuid.UUID, usedAt time.Time) (bool, error) {
+	db := trmpgx.DefaultCtxGetter.DefaultTrOrDB(ctx, r.pool)
+
 	const query = `
 		UPDATE refresh_tokens
 		SET used_at = $1
 		WHERE id = $2 AND used_at IS NULL
 	`
 
-	tag, err := r.q.Exec(ctx, query, usedAt, id)
+	tag, err := db.Exec(ctx, query, usedAt, id)
 	if err != nil {
 		return false, fmt.Errorf("mark refresh token used: %w", err)
 	}
@@ -76,13 +82,15 @@ func (r *RefreshTokenRepository) MarkUsed(ctx context.Context, id uuid.UUID, use
 }
 
 func (r *RefreshTokenRepository) MarkUsedBySessionID(ctx context.Context, sessionID uuid.UUID, usedAt time.Time) error {
+	db := trmpgx.DefaultCtxGetter.DefaultTrOrDB(ctx, r.pool)
+
 	const query = `
 		UPDATE refresh_tokens
 		SET used_at = $1
 		WHERE session_id = $2 AND used_at IS NULL
 	`
 
-	if _, err := r.q.Exec(ctx, query, usedAt, sessionID); err != nil {
+	if _, err := db.Exec(ctx, query, usedAt, sessionID); err != nil {
 		return fmt.Errorf("mark refresh tokens used by session id: %w", err)
 	}
 

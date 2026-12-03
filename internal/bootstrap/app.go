@@ -62,15 +62,14 @@ func buildApp(
 		return nil, fmt.Errorf("create postgres transaction manager: %w", err)
 	}
 
-	q := postgres.NewTxQuerier(postgresPool, trmpgx.DefaultCtxGetter)
-	outboxRepo := postgres.NewOutboxRepository(q)
+	outboxRepo := postgres.NewOutboxRepository(postgresPool)
 
 	authService := auth.New(
 		auth.Options{
 			Tx:              tx,
-			Users:           postgres.NewUserRepository(q),
-			Sessions:        postgres.NewSessionRepository(q),
-			RefreshTokens:   postgres.NewRefreshTokenRepository(q),
+			Users:           postgres.NewUserRepository(postgresPool),
+			Sessions:        postgres.NewSessionRepository(postgresPool),
+			RefreshTokens:   postgres.NewRefreshTokenRepository(postgresPool),
 			Outbox:          outboxRepo,
 			PasswordHasher:  passwordHasher,
 			JWTSigner:       tokens.access.signer,
