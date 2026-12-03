@@ -15,7 +15,7 @@ type Session struct {
 
 func NewSession(userID uuid.UUID, ttl time.Duration, now time.Time) Session {
 	return Session{
-		ID:        uuid.NewV7(),
+		ID:        uuid.NewV4(),
 		UserID:    userID,
 		CreatedAt: now,
 		ExpiresAt: now.Add(ttl),

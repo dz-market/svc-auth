@@ -35,14 +35,14 @@ var (
 	refreshFingerprint = []byte("refresh-fingerprint")
 
 	storedUser = user.User{
-		ID:           uuid.NewV7(),
+		ID:           uuid.NewV4(),
 		Email:        email,
 		PasswordHash: passwordHash,
 		CreatedAt:    fixedNow,
 	}
 
 	storedSession = session.Session{
-		ID:        uuid.NewV7(),
+		ID:        uuid.NewV4(),
 		UserID:    storedUser.ID,
 		CreatedAt: fixedNow,
 		ExpiresAt: fixedNow.Add(sessionTTL),

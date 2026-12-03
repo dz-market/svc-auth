@@ -21,7 +21,7 @@ var (
 	oldRefreshFingerprint = []byte("old-refresh-fingerprint")
 
 	storedRefreshToken = session.RefreshToken{
-		ID:        uuid.NewV7(),
+		ID:        uuid.NewV4(),
 		SessionID: storedSession.ID,
 		Hash:      oldRefreshFingerprint,
 		IssuedAt:  fixedNow,

@@ -15,7 +15,7 @@ type User struct {
 
 func New(email Email, passwordHash string, now time.Time) User {
 	return User{
-		ID:           uuid.NewV7(),
+		ID:           uuid.NewV4(),
 		Email:        email,
 		PasswordHash: passwordHash,
 		CreatedAt:    now,
