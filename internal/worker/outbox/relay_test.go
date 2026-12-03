@@ -34,7 +34,7 @@ var (
 
 type testRelay struct {
 	relay     *outbox.Relay
-	tx        *mocks.MockTransactor
+	txManager *mocks.MockTransactionManager
 	publisher *mocks.MockPublisher
 	repo      *mocks.MockRepository
 }
@@ -53,12 +53,12 @@ func newTestRelayWithAvailability(t *testing.T, checkAvailability func(context.C
 	t.Helper()
 
 	r := testRelay{
-		tx:        mocks.NewMockTransactor(t),
+		txManager: mocks.NewMockTransactionManager(t),
 		publisher: mocks.NewMockPublisher(t),
 		repo:      mocks.NewMockRepository(t),
 	}
 
-	r.tx.EXPECT().
+	r.txManager.EXPECT().
 		Do(mock.Anything, mock.Anything).
 		RunAndReturn(
 			func(ctx context.Context, fn func(context.Context) error) error {
@@ -69,7 +69,7 @@ func newTestRelayWithAvailability(t *testing.T, checkAvailability func(context.C
 
 	r.relay = outbox.New(
 		outbox.Options{
-			Tx:                r.tx,
+			TxManager:         r.txManager,
 			Repo:              r.repo,
 			Publisher:         r.publisher,
 			CheckAvailability: checkAvailability,

@@ -10,7 +10,7 @@ import (
 )
 
 type Options struct {
-	Tx              Transactor
+	TxManager       TransactionManager
 	Users           UserRepository
 	Sessions        SessionRepository
 	RefreshTokens   RefreshTokenRepository
@@ -24,7 +24,7 @@ type Options struct {
 }
 
 type Service struct {
-	tx              Transactor
+	txManager       TransactionManager
 	users           UserRepository
 	sessions        SessionRepository
 	refreshTokens   RefreshTokenRepository
@@ -39,7 +39,7 @@ type Service struct {
 
 func New(opts Options) *Service {
 	return &Service{
-		tx:              opts.Tx,
+		txManager:       opts.TxManager,
 		users:           opts.Users,
 		sessions:        opts.Sessions,
 		refreshTokens:   opts.RefreshTokens,

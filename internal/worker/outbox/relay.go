@@ -25,7 +25,7 @@ const (
 )
 
 type Options struct {
-	Tx                Transactor
+	TxManager         TransactionManager
 	Repo              Repository
 	Publisher         Publisher
 	CheckAvailability func(context.Context) error
@@ -42,7 +42,7 @@ type Options struct {
 }
 
 type Relay struct {
-	tx                Transactor
+	txManager         TransactionManager
 	repo              Repository
 	publisher         Publisher
 	checkAvailability func(context.Context) error
@@ -60,7 +60,7 @@ type Relay struct {
 
 func New(opts Options) *Relay {
 	return &Relay{
-		tx:                opts.Tx,
+		txManager:         opts.TxManager,
 		repo:              opts.Repo,
 		publisher:         opts.Publisher,
 		checkAvailability: opts.CheckAvailability,
@@ -197,7 +197,7 @@ func (r *Relay) publishBatch(ctx context.Context, limit int) (batchResult, error
 
 	var result batchResult
 
-	err := r.tx.Do(
+	err := r.txManager.Do(
 		ctx, func(ctx context.Context) error {
 			now := time.Now().UTC()
 

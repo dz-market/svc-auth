@@ -31,7 +31,7 @@ func TestService_Logout(t *testing.T) {
 		{
 			name: "transaction error",
 			setup: func(s testService) {
-				s.tx.EXPECT().
+				s.txManager.EXPECT().
 					Do(mock.Anything, mock.Anything).
 					Return(errFailed)
 			},

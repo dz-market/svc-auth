@@ -81,7 +81,7 @@ func TestService_Register(t *testing.T) {
 				expectPasswordHash(s)
 				expectTokensIssued(s)
 
-				s.tx.EXPECT().
+				s.txManager.EXPECT().
 					Do(mock.Anything, mock.Anything).
 					Return(errFailed)
 			},

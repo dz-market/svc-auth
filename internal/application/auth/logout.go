@@ -16,7 +16,7 @@ type LogoutInput struct {
 }
 
 func (s *Service) Logout(ctx context.Context, in LogoutInput) error {
-	err := s.tx.Do(
+	err := s.txManager.Do(
 		ctx, func(ctx context.Context) error {
 			_, err := s.sessions.ByID(ctx, in.SessionID)
 			if err != nil {

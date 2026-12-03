@@ -87,7 +87,7 @@ func TestService_Refresh(t *testing.T) {
 				expectFingerprint(s)
 				expectRefreshTokenFound(s)
 
-				s.tx.EXPECT().
+				s.txManager.EXPECT().
 					Do(mock.Anything, mock.Anything).
 					Return(errFailed)
 			},

@@ -118,7 +118,7 @@ func TestService_Login(t *testing.T) {
 				expectAccessTokenSigned(s)
 				expectRefreshGenerate(s)
 
-				s.tx.EXPECT().
+				s.txManager.EXPECT().
 					Do(mock.Anything, mock.Anything).
 					Return(errFailed)
 			},

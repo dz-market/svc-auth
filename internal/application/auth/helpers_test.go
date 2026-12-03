@@ -61,7 +61,7 @@ type testService struct {
 	hasher        *mocks.MockPasswordHasher
 	signer        *mocks.MockJWTSigner
 	generator     *mocks.MockOpaqueGenerator
-	tx            *mocks.MockTransactor
+	txManager     *mocks.MockTransactionManager
 }
 
 func newTestService(t *testing.T) testService {
@@ -76,12 +76,12 @@ func newTestService(t *testing.T) testService {
 		hasher:        mocks.NewMockPasswordHasher(t),
 		signer:        mocks.NewMockJWTSigner(t),
 		generator:     mocks.NewMockOpaqueGenerator(t),
-		tx:            mocks.NewMockTransactor(t),
+		txManager:     mocks.NewMockTransactionManager(t),
 	}
 
 	s.service = auth.New(
 		auth.Options{
-			Tx:              s.tx,
+			TxManager:       s.txManager,
 			Users:           s.users,
 			Sessions:        s.sessions,
 			RefreshTokens:   s.refreshTokens,
@@ -137,7 +137,7 @@ func expectSessionFound(s testService) {
 func expectTransaction(s testService) {
 	s.t.Helper()
 
-	s.tx.EXPECT().
+	s.txManager.EXPECT().
 		Do(mock.Anything, mock.Anything).
 		RunAndReturn(
 			func(ctx context.Context, fn func(context.Context) error) error {
