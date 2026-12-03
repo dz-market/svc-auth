@@ -5,7 +5,9 @@ import (
 	"errors"
 	"fmt"
 
+	trmpgx "github.com/avito-tech/go-transaction-manager/drivers/pgxv5/v2"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	ppostgres "github.com/dz-market/platform/database/postgres"
 
@@ -13,22 +15,24 @@ import (
 )
 
 type UserRepository struct {
-	q ppostgres.Querier
+	pool *pgxpool.Pool
 }
 
-func NewUserRepository(q ppostgres.Querier) *UserRepository {
+func NewUserRepository(pool *pgxpool.Pool) *UserRepository {
 	return &UserRepository{
-		q: q,
+		pool: pool,
 	}
 }
 
 func (r *UserRepository) Create(ctx context.Context, u user.User) error {
+	db := trmpgx.DefaultCtxGetter.DefaultTrOrDB(ctx, r.pool)
+
 	const query = `
 		INSERT INTO users (id, email, password_hash, created_at)
 		VALUES ($1, $2, $3, $4)
 	`
 
-	if _, err := r.q.Exec(ctx, query, u.ID, u.Email, u.PasswordHash, u.CreatedAt); err != nil {
+	if _, err := db.Exec(ctx, query, u.ID, u.Email, u.PasswordHash, u.CreatedAt); err != nil {
 		if ppostgres.IsUniqueViolation(err, "") {
 			return fmt.Errorf("create user: %w", user.ErrEmailTaken)
 		}
@@ -40,6 +44,8 @@ func (r *UserRepository) Create(ctx context.Context, u user.User) error {
 }
 
 func (r *UserRepository) ByEmail(ctx context.Context, email user.Email) (user.User, error) {
+	db := trmpgx.DefaultCtxGetter.DefaultTrOrDB(ctx, r.pool)
+
 	const query = `
 		SELECT id, email, password_hash, created_at, updated_at
 		FROM users
@@ -48,7 +54,7 @@ func (r *UserRepository) ByEmail(ctx context.Context, email user.Email) (user.Us
 
 	var u user.User
 
-	err := r.q.
+	err := db.
 		QueryRow(ctx, query, email.String()).
 		Scan(&u.ID, &u.Email, &u.PasswordHash, &u.CreatedAt, &u.UpdatedAt)
 	if err != nil {
