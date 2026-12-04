@@ -15,6 +15,7 @@ require (
 	github.com/dz-market/platform/security/jwt v0.1.0
 	github.com/dz-market/platform/testkit v0.1.0
 	github.com/dz-market/platform/testkit/integration/postgres v0.1.0
+	github.com/dz-market/platform/testkit/integration/redpanda v0.1.0
 	github.com/dz-market/platform/vault v0.7.0
 	github.com/dz-market/protobuf v0.6.2
 	github.com/golang-jwt/jwt/v5 v5.4.0
@@ -22,6 +23,7 @@ require (
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/stretchr/testify v1.12.1
 	github.com/twmb/franz-go v1.22.3
+	github.com/twmb/franz-go/pkg/kmsg v1.15.1
 	github.com/twmb/franz-go/plugin/kslog v1.0.0
 	golang.org/x/crypto v0.59.0
 	golang.org/x/sync v0.25.0
@@ -124,9 +126,9 @@ require (
 	github.com/stretchr/objx v0.5.3 // indirect
 	github.com/testcontainers/testcontainers-go v0.45.0 // indirect
 	github.com/testcontainers/testcontainers-go/modules/postgres v0.45.0 // indirect
+	github.com/testcontainers/testcontainers-go/modules/redpanda v0.45.0 // indirect
 	github.com/tklauser/go-sysconf v0.4.0 // indirect
 	github.com/tklauser/numcpus v0.12.0 // indirect
-	github.com/twmb/franz-go/pkg/kmsg v1.15.1 // indirect
 	github.com/vektra/mockery/v3 v3.8.1 // indirect
 	github.com/xeipuuv/gojsonpointer v0.0.0-20190905194746-02993c407bfb // indirect
 	github.com/xeipuuv/gojsonreference v0.0.0-20180127040603-bd5ef7bd5415 // indirect

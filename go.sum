@@ -79,6 +79,8 @@ github.com/dz-market/platform/testkit v0.1.0 h1:FXfjHVRb8rdU5Q6dxl7g/kY/10MGb2pI
 github.com/dz-market/platform/testkit v0.1.0/go.mod h1:OEBzTgYk8ai8DENPxp4460NwKdvj31IqI9fhUtXvwaQ=
 github.com/dz-market/platform/testkit/integration/postgres v0.1.0 h1:gSVavVAUAVanu0xeN7RHOnKjTlQ13gzPbJ7S17WOBAc=
 github.com/dz-market/platform/testkit/integration/postgres v0.1.0/go.mod h1:PBjytRiwT9iNLR3kFPzdPvOwIxxYTsXiSX4Dl5oGWQE=
+github.com/dz-market/platform/testkit/integration/redpanda v0.1.0 h1:6yPym/iX8/EDcyPYC17orI/vKEFD8X77+WDEDS4uDTA=
+github.com/dz-market/platform/testkit/integration/redpanda v0.1.0/go.mod h1:ahrNre2Da6sYE9ScjJy1zbJ17sSO6Pa7i9lpIr3vS+4=
 github.com/dz-market/platform/vault v0.7.0 h1:JME3wHNByJ+r6IQWw6IU4BKHfUX7qj5qtu/SzTlThgg=
 github.com/dz-market/platform/vault v0.7.0/go.mod h1:pvgo3C6LPxCZs8xijjeUwYK13byFLqSVeDQmaOvXDU8=
 github.com/dz-market/protobuf v0.6.2 h1:VQnUXABm6L8nB8z5JJV5oThQ0NsPVS7fYwgZxsZh6jk=
@@ -311,6 +313,8 @@ github.com/testcontainers/testcontainers-go v0.45.0 h1:ss9Stm9KDX6JLgGL4jr2fC5dw
 github.com/testcontainers/testcontainers-go v0.45.0/go.mod h1:VMJZ7M+qhgfEHWNbtjm596OyEOraULSTDaus/h0hmJI=
 github.com/testcontainers/testcontainers-go/modules/postgres v0.45.0 h1:XsZa4fjEGqWVM3psvyJx04+dG3ZOPV0KkwFhJRqzcJM=
 github.com/testcontainers/testcontainers-go/modules/postgres v0.45.0/go.mod h1:v59yuxG94bpGrtq6MTMmrH1It+196bg7mtGwtDx1QEY=
+github.com/testcontainers/testcontainers-go/modules/redpanda v0.45.0 h1:tSSYk8Yk/dfGFxd4Rs3SuJCj0oJy77YMCjLrx0tuSBk=
+github.com/testcontainers/testcontainers-go/modules/redpanda v0.45.0/go.mod h1:jkEQT+ftA2YJ43LbMwUZzUTVYSFn+4cHqzLbkqSzIgE=
 github.com/tklauser/go-sysconf v0.4.0 h1:7H0uAN+7RkwWRaxhYXDLqa5V3LPrJeV8wmD9dRUgPQU=
 github.com/tklauser/go-sysconf v0.4.0/go.mod h1:8mTNWyog7H+MpKijp4VmKJAd2bbYQ2zuUwkYRbUArPI=
 github.com/tklauser/numcpus v0.12.0 h1:NR85qdvHA9pFse3x3weVZ0r0ST8R6l5RHbZrlRaqob4=
