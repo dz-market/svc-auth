@@ -21,14 +21,16 @@ import (
 	"github.com/dz-market/svc-auth/internal/infrastructure/persistence/postgres"
 	"github.com/dz-market/svc-auth/internal/infrastructure/security/argon2id"
 	"github.com/dz-market/svc-auth/internal/worker/outbox"
+	"github.com/dz-market/svc-auth/internal/worker/session"
 )
 
 type app struct {
-	grpcServer    *server.Server
-	checker       *phealth.Checker
-	relay         *outbox.Relay
-	healthTimeout time.Duration
-	log           *slog.Logger
+	grpcServer     *server.Server
+	checker        *phealth.Checker
+	relay          *outbox.Relay
+	sessionCleaner *session.Cleaner
+	healthTimeout  time.Duration
+	log            *slog.Logger
 }
 
 func buildApp(
@@ -63,12 +65,13 @@ func buildApp(
 	}
 
 	outboxRepo := postgres.NewOutboxRepository(postgresPool)
+	sessionRepo := postgres.NewSessionRepository(postgresPool)
 
 	authService := auth.New(
 		auth.Options{
 			TxManager:       tx,
 			Users:           postgres.NewUserRepository(postgresPool),
-			Sessions:        postgres.NewSessionRepository(postgresPool),
+			Sessions:        sessionRepo,
 			RefreshTokens:   postgres.NewRefreshTokenRepository(postgresPool),
 			Outbox:          outboxRepo,
 			PasswordHasher:  passwordHasher,
@@ -99,17 +102,28 @@ func buildApp(
 		},
 	)
 
+	sessionCleaner := session.NewCleaner(
+		session.Options{
+			Repo:      sessionRepo,
+			Log:       log,
+			Retention: cfg.Session.Cleanup.Retention,
+			Interval:  cfg.Session.Cleanup.Interval,
+			BatchSize: cfg.Session.Cleanup.BatchSize,
+		},
+	)
+
 	grpcSrv, checker, err := buildGRPC(cfg, tokens.access, authService, postgresPool.Ping, log)
 	if err != nil {
 		return nil, err
 	}
 
 	return &app{
-		grpcServer:    grpcSrv,
-		checker:       checker,
-		relay:         relay,
-		healthTimeout: cfg.Health.Timeout,
-		log:           log,
+		grpcServer:     grpcSrv,
+		checker:        checker,
+		relay:          relay,
+		sessionCleaner: sessionCleaner,
+		healthTimeout:  cfg.Health.Timeout,
+		log:            log,
 	}, nil
 }
 
@@ -143,6 +157,12 @@ func (a *app) run(ctx context.Context) error {
 	g.Go(
 		func() error {
 			return a.relay.Run(ctx)
+		},
+	)
+
+	g.Go(
+		func() error {
+			return a.sessionCleaner.Run(ctx)
 		},
 	)
 
