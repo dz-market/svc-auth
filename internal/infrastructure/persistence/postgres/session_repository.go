@@ -80,3 +80,28 @@ func (r *SessionRepository) Revoke(ctx context.Context, id uuid.UUID, revokedAt 
 
 	return nil
 }
+
+func (r *SessionRepository) DeleteInactive(ctx context.Context, cutoff time.Time, limit int) (int64, error) {
+	db := trmpgx.DefaultCtxGetter.DefaultTrOrDB(ctx, r.pool)
+
+	const query = `
+		WITH batch AS (
+            SELECT id
+            FROM sessions
+            WHERE expires_at <= $1 OR revoked_at <= $1
+            ORDER BY id
+            LIMIT $2
+            FOR UPDATE SKIP LOCKED
+		)
+		DELETE FROM sessions AS s
+		USING batch
+		WHERE s.id = batch.id
+	`
+
+	tag, err := db.Exec(ctx, query, cutoff, limit)
+	if err != nil {
+		return 0, fmt.Errorf("delete inactive sessions: %w", err)
+	}
+
+	return tag.RowsAffected(), nil
+}
