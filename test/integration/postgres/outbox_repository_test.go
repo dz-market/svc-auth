@@ -32,7 +32,7 @@ func TestOutboxRepository(t *testing.T) {
 	createdAt := time.Date(2000, time.January, 1, 0, 0, 0, 0, time.UTC)
 	owner := user.New(user.NewEmail("test@example.com"), "password-hash", createdAt)
 
-	prepareEvent := func(t *testing.T) user.Registered {
+	prepareEvent := func(t *testing.T) (user.Registered, time.Time) {
 		t.Helper()
 
 		_, err := pool.Exec(t.Context(), "TRUNCATE outbox")
@@ -41,13 +41,15 @@ func TestOutboxRepository(t *testing.T) {
 		event := user.NewRegistered(owner)
 		require.NoError(t, repo.AddUserRegistered(t.Context(), event))
 
-		return event
+		var pollAt time.Time
+		require.NoError(t, pool.QueryRow(t.Context(), "SELECT now()").Scan(&pollAt))
+
+		return event, pollAt
 	}
 
 	t.Run(
 		"add and read pending event", func(t *testing.T) {
-			event := prepareEvent(t)
-			pollAt := time.Now().UTC()
+			event, pollAt := prepareEvent(t)
 
 			msgs, err := repo.Unpublished(t.Context(), batchSize, pollAt)
 			require.NoError(t, err)
@@ -69,8 +71,7 @@ func TestOutboxRepository(t *testing.T) {
 
 	t.Run(
 		"mark event as published", func(t *testing.T) {
-			event := prepareEvent(t)
-			pollAt := time.Now().UTC()
+			event, pollAt := prepareEvent(t)
 			require.NoError(t, repo.MarkPublished(t.Context(), []uuid.UUID{event.EventID}, pollAt))
 
 			msgs, err := repo.Unpublished(t.Context(), batchSize, pollAt)
@@ -81,8 +82,7 @@ func TestOutboxRepository(t *testing.T) {
 
 	t.Run(
 		"retry failed event when due", func(t *testing.T) {
-			event := prepareEvent(t)
-			pollAt := time.Now().UTC()
+			event, pollAt := prepareEvent(t)
 			retryAt := pollAt.Add(time.Minute)
 			failures := []outbox.Failure{
 				{
@@ -107,8 +107,7 @@ func TestOutboxRepository(t *testing.T) {
 
 	t.Run(
 		"mark event as permanently failed", func(t *testing.T) {
-			event := prepareEvent(t)
-			pollAt := time.Now().UTC()
+			event, pollAt := prepareEvent(t)
 			failures := []outbox.Failure{
 				{
 					ID:  event.EventID,
