@@ -14,7 +14,7 @@ Identity, tokens and sessions management.
 
 ## Run
 
-Requires Docker Compose and Task. Clone [infra](https://github.com/dz-market/infra) alongside this repository.
+Requires Docker Compose and Task. Clone `infra` alongside this repository and follow its [setup instructions](https://github.com/dz-market/infra#getting-started).
 
 ```bash
 task --dir ../infra up -- auth
@@ -22,11 +22,17 @@ task --dir ../infra up -- auth
 
 ## Development
 
-Requires Go, Task and Goose. With infrastructure running, stop the containerized service and run it locally:
+Requires Go. Follow the [infra local development instructions](https://github.com/dz-market/infra#local-development) to configure the environment.
 
 ```bash
-docker compose -f ../infra/local/compose.yml --profile auth stop svc-auth
+task --dir ../infra up -- --deps auth
 cp .env.example .env # adjust connection settings
-task migrate:up
 go run ./cmd/service
 ```
+
+Infra applies migrations from the image. If your checkout contains newer migrations, run `task migrate:up` before starting the service.
+This command requires Goose.
+
+## Verification
+
+Run `task verify` to lint the code and run tests. Requires `golangci-lint` and Docker.
