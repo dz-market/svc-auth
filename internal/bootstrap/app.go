@@ -35,7 +35,7 @@ func buildApp(
 	ctx context.Context, cfg config.Config, postgresPool *pgxpool.Pool,
 	kafkaProducerClient *kgo.Client, log *slog.Logger,
 ) (*app, error) {
-	tokens, err := buildTokens(cfg.Auth)
+	tokens, err := buildTokens(cfg.Tokens)
 	if err != nil {
 		return nil, err
 	}
@@ -43,12 +43,12 @@ func buildApp(
 	passwordHasher := argon2id.New(
 		argon2id.Params{
 			//nolint:gosec // bounded by the validation on the config field
-			MemoryKiB:   uint32(cfg.Auth.Password.Argon2ID.Memory.KiB()),
-			Iterations:  cfg.Auth.Password.Argon2ID.Iterations,
-			Parallelism: cfg.Auth.Password.Argon2ID.Parallelism,
-			SaltLength:  cfg.Auth.Password.Argon2ID.SaltLength,
-			KeyLength:   cfg.Auth.Password.Argon2ID.KeyLength,
-			MaxInFlight: cfg.Auth.Password.Argon2ID.MaxInFlight,
+			MemoryKiB:   uint32(cfg.Password.Argon2ID.Memory.KiB()),
+			Iterations:  cfg.Password.Argon2ID.Iterations,
+			Parallelism: cfg.Password.Argon2ID.Parallelism,
+			SaltLength:  cfg.Password.Argon2ID.SaltLength,
+			KeyLength:   cfg.Password.Argon2ID.KeyLength,
+			MaxInFlight: cfg.Password.Argon2ID.MaxInFlight,
 		},
 	)
 
@@ -74,8 +74,8 @@ func buildApp(
 			PasswordHasher:  passwordHasher,
 			JWTSigner:       tokens.access.signer,
 			OpaqueGenerator: tokens.refresh,
-			AccessTokenTTL:  cfg.Auth.Access.TTL,
-			SessionTTL:      cfg.Auth.Session.TTL,
+			AccessTokenTTL:  cfg.Tokens.Access.TTL,
+			SessionMaxAge:   cfg.Session.MaxAge,
 			Log:             log,
 		},
 	)

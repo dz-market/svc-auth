@@ -14,7 +14,9 @@ type Config struct {
 	Postgres Postgres `yaml:"postgres"`
 	Kafka    Kafka    `yaml:"kafka"`
 	Outbox   Outbox   `yaml:"outbox"`
-	Auth     Auth     `yaml:"auth"`
+	Tokens   Tokens   `yaml:"tokens"`
+	Session  Session  `yaml:"session"`
+	Password Password `yaml:"password"`
 	Health   Health   `yaml:"health"`
 	Log      Log      `yaml:"log"`
 }
@@ -64,11 +66,9 @@ type PublisherRecovery struct {
 	MaxBackoff     time.Duration `validate:"required,gt=0,gtefield=InitialBackoff" yaml:"max_backoff"`
 }
 
-type Auth struct {
-	Access   Access   `yaml:"access"`
-	Refresh  Refresh  `yaml:"refresh"`
-	Session  Session  `yaml:"session"`
-	Password Password `yaml:"password"`
+type Tokens struct {
+	Access  Access  `yaml:"access"`
+	Refresh Refresh `yaml:"refresh"`
 }
 
 type Access struct {
@@ -83,7 +83,7 @@ type Refresh struct {
 }
 
 type Session struct {
-	TTL     time.Duration  `validate:"required,gt=0" yaml:"ttl"`
+	MaxAge  time.Duration  `validate:"required,gt=0" yaml:"max_age"`
 	Cleanup SessionCleanup `yaml:"cleanup"`
 }
 

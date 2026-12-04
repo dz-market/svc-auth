@@ -91,7 +91,7 @@ func newTestService(t *testing.T) testService {
 			JWTSigner:       s.signer,
 			OpaqueGenerator: s.generator,
 			AccessTokenTTL:  accessTTL,
-			SessionTTL:      sessionTTL,
+			SessionMaxAge:   sessionTTL,
 			Log:             slog.New(slog.DiscardHandler),
 		},
 	)
