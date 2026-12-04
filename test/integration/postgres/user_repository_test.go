@@ -34,7 +34,7 @@ func TestUserRepository(t *testing.T) {
 			require.Equal(t, want.ID, got.ID)
 			require.Equal(t, want.Email, got.Email)
 			require.Equal(t, want.PasswordHash, got.PasswordHash)
-			require.Equal(t, want.CreatedAt, got.CreatedAt.UTC())
+			require.WithinDuration(t, want.CreatedAt, got.CreatedAt, 0)
 			require.Nil(t, got.UpdatedAt)
 		},
 	)
