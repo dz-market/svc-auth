@@ -83,7 +83,14 @@ type Refresh struct {
 }
 
 type Session struct {
-	TTL time.Duration `validate:"required,gt=0" yaml:"ttl"`
+	TTL     time.Duration  `validate:"required,gt=0" yaml:"ttl"`
+	Cleanup SessionCleanup `yaml:"cleanup"`
+}
+
+type SessionCleanup struct {
+	Retention time.Duration `validate:"gt=0"  yaml:"retention"`
+	Interval  time.Duration `validate:"gt=0"  yaml:"interval"`
+	BatchSize int           `validate:"min=1" yaml:"batch_size"`
 }
 
 type Password struct {

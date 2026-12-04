@@ -19,6 +19,10 @@ auth:
         length: 32
     session:
         ttl: 720h
+        cleanup:
+            retention: 24h
+            interval: 1h
+            batch_size: 100
     password:
         argon2id:
             memory: 19MB
