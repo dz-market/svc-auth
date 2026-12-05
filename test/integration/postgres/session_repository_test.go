@@ -24,11 +24,39 @@ func TestSessionRepository(t *testing.T) {
 		},
 	)
 	users := postgres.NewUserRepository(pool)
+	refreshTokens := postgres.NewRefreshTokenRepository(pool)
 	repo := postgres.NewSessionRepository(pool)
 	createdAt := time.Date(2000, time.January, 1, 0, 0, 0, 0, time.UTC)
+	cutoff := createdAt.Add(48 * time.Hour)
 
 	owner := user.New(user.NewEmail("test@example.com"), "password-hash", createdAt)
 	require.NoError(t, users.Create(t.Context(), owner))
+
+	truncateSessions := func(t *testing.T) {
+		t.Helper()
+
+		_, err := pool.Exec(t.Context(), "TRUNCATE sessions CASCADE")
+		require.NoError(t, err)
+	}
+
+	storeSession := func(t *testing.T, expiresAt time.Time) session.Session {
+		t.Helper()
+
+		s := session.NewSession(owner.ID, expiresAt.Sub(createdAt), createdAt)
+		require.NoError(t, repo.Create(t.Context(), s))
+
+		return s
+	}
+
+	storeRefreshToken := func(t *testing.T, sessionID uuid.UUID) session.RefreshToken {
+		t.Helper()
+
+		hash := uuid.NewV4()
+		token := session.NewRefreshToken(sessionID, hash[:], createdAt)
+		require.NoError(t, refreshTokens.Create(t.Context(), token))
+
+		return token
+	}
 
 	t.Run(
 		"create and find by ID", func(t *testing.T) {
@@ -81,6 +109,50 @@ func TestSessionRepository(t *testing.T) {
 			require.NoError(t, err)
 			require.NotNil(t, got.RevokedAt)
 			require.WithinDuration(t, revokedAt, *got.RevokedAt, 0)
+		},
+	)
+
+	t.Run(
+		"delete expired and revoked sessions", func(t *testing.T) {
+			truncateSessions(t)
+
+			expired := storeSession(t, cutoff)
+			token := storeRefreshToken(t, expired.ID)
+			revoked := storeSession(t, cutoff.Add(time.Hour))
+			require.NoError(t, repo.Revoke(t.Context(), revoked.ID, cutoff))
+
+			for range 2 {
+				deleted, err := repo.DeleteInactive(t.Context(), cutoff, 1)
+				require.NoError(t, err)
+				require.Equal(t, int64(1), deleted)
+			}
+
+			for _, id := range []uuid.UUID{expired.ID, revoked.ID} {
+				_, err := repo.ByID(t.Context(), id)
+				require.ErrorIs(t, err, session.ErrSessionNotFound)
+			}
+
+			_, err := refreshTokens.ByHash(t.Context(), token.Hash)
+			require.ErrorIs(t, err, session.ErrRefreshTokenNotFound)
+		},
+	)
+
+	t.Run(
+		"keep sessions that expire or are revoked after cutoff", func(t *testing.T) {
+			truncateSessions(t)
+
+			recentlyExpired := storeSession(t, cutoff.Add(time.Hour))
+			recentlyRevoked := storeSession(t, cutoff.Add(time.Hour))
+			require.NoError(t, repo.Revoke(t.Context(), recentlyRevoked.ID, cutoff.Add(time.Hour)))
+
+			deleted, err := repo.DeleteInactive(t.Context(), cutoff, 100)
+			require.NoError(t, err)
+			require.Zero(t, deleted)
+
+			for _, id := range []uuid.UUID{recentlyExpired.ID, recentlyRevoked.ID} {
+				_, err := repo.ByID(t.Context(), id)
+				require.NoError(t, err)
+			}
 		},
 	)
 }
