@@ -21,7 +21,7 @@ type access struct {
 	verifier *pjwt.Verifier
 }
 
-func buildTokens(cfg config.Auth) (tokens, error) {
+func buildTokens(cfg config.Tokens) (tokens, error) {
 	accessKey, err := jwt.ParseKeyPair(cfg.Access.PrivateKeyPEM)
 	if err != nil {
 		return tokens{}, fmt.Errorf("load access token key pair: %w", err)

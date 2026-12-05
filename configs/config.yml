@@ -9,7 +9,7 @@ grpc:
         max_connection_age: 30m
         max_connection_age_grace: 10m
 
-auth:
+tokens:
     access:
         ttl: 15m
         issuer: svc-auth
@@ -17,16 +17,22 @@ auth:
         private_key: "${vault:transit/export/signing-key/access-token#keys.1}"
     refresh:
         length: 32
-    session:
-        ttl: 720h
-    password:
-        argon2id:
-            memory: 19MB
-            iterations: 2
-            parallelism: 1
-            salt_length: 16
-            key_length: 32
-            max_in_flight: 8
+
+session:
+    max_age: 720h
+    cleanup:
+        retention: 24h
+        interval: 1h
+        batch_size: 100
+
+password:
+    argon2id:
+        memory: 19MB
+        iterations: 2
+        parallelism: 1
+        salt_length: 16
+        key_length: 32
+        max_in_flight: 8
 
 postgres:
     dsn: "${env:POSTGRES_DSN}"

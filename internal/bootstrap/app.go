@@ -21,21 +21,23 @@ import (
 	"github.com/dz-market/svc-auth/internal/infrastructure/persistence/postgres"
 	"github.com/dz-market/svc-auth/internal/infrastructure/security/argon2id"
 	"github.com/dz-market/svc-auth/internal/worker/outbox"
+	"github.com/dz-market/svc-auth/internal/worker/session"
 )
 
 type app struct {
-	grpcServer    *server.Server
-	checker       *phealth.Checker
-	relay         *outbox.Relay
-	healthTimeout time.Duration
-	log           *slog.Logger
+	grpcServer     *server.Server
+	checker        *phealth.Checker
+	relay          *outbox.Relay
+	sessionCleaner *session.Cleaner
+	healthTimeout  time.Duration
+	log            *slog.Logger
 }
 
 func buildApp(
 	ctx context.Context, cfg config.Config, postgresPool *pgxpool.Pool,
 	kafkaProducerClient *kgo.Client, log *slog.Logger,
 ) (*app, error) {
-	tokens, err := buildTokens(cfg.Auth)
+	tokens, err := buildTokens(cfg.Tokens)
 	if err != nil {
 		return nil, err
 	}
@@ -43,12 +45,12 @@ func buildApp(
 	passwordHasher := argon2id.New(
 		argon2id.Params{
 			//nolint:gosec // bounded by the validation on the config field
-			MemoryKiB:   uint32(cfg.Auth.Password.Argon2ID.Memory.KiB()),
-			Iterations:  cfg.Auth.Password.Argon2ID.Iterations,
-			Parallelism: cfg.Auth.Password.Argon2ID.Parallelism,
-			SaltLength:  cfg.Auth.Password.Argon2ID.SaltLength,
-			KeyLength:   cfg.Auth.Password.Argon2ID.KeyLength,
-			MaxInFlight: cfg.Auth.Password.Argon2ID.MaxInFlight,
+			MemoryKiB:   uint32(cfg.Password.Argon2ID.Memory.KiB()),
+			Iterations:  cfg.Password.Argon2ID.Iterations,
+			Parallelism: cfg.Password.Argon2ID.Parallelism,
+			SaltLength:  cfg.Password.Argon2ID.SaltLength,
+			KeyLength:   cfg.Password.Argon2ID.KeyLength,
+			MaxInFlight: cfg.Password.Argon2ID.MaxInFlight,
 		},
 	)
 
@@ -63,19 +65,20 @@ func buildApp(
 	}
 
 	outboxRepo := postgres.NewOutboxRepository(postgresPool)
+	sessionRepo := postgres.NewSessionRepository(postgresPool)
 
 	authService := auth.New(
 		auth.Options{
 			TxManager:       tx,
 			Users:           postgres.NewUserRepository(postgresPool),
-			Sessions:        postgres.NewSessionRepository(postgresPool),
+			Sessions:        sessionRepo,
 			RefreshTokens:   postgres.NewRefreshTokenRepository(postgresPool),
 			Outbox:          outboxRepo,
 			PasswordHasher:  passwordHasher,
 			JWTSigner:       tokens.access.signer,
 			OpaqueGenerator: tokens.refresh,
-			AccessTokenTTL:  cfg.Auth.Access.TTL,
-			SessionTTL:      cfg.Auth.Session.TTL,
+			AccessTokenTTL:  cfg.Tokens.Access.TTL,
+			SessionMaxAge:   cfg.Session.MaxAge,
 			Log:             log,
 		},
 	)
@@ -99,17 +102,28 @@ func buildApp(
 		},
 	)
 
+	sessionCleaner := session.NewCleaner(
+		session.Options{
+			Repo:      sessionRepo,
+			Log:       log,
+			Retention: cfg.Session.Cleanup.Retention,
+			Interval:  cfg.Session.Cleanup.Interval,
+			BatchSize: cfg.Session.Cleanup.BatchSize,
+		},
+	)
+
 	grpcSrv, checker, err := buildGRPC(cfg, tokens.access, authService, postgresPool.Ping, log)
 	if err != nil {
 		return nil, err
 	}
 
 	return &app{
-		grpcServer:    grpcSrv,
-		checker:       checker,
-		relay:         relay,
-		healthTimeout: cfg.Health.Timeout,
-		log:           log,
+		grpcServer:     grpcSrv,
+		checker:        checker,
+		relay:          relay,
+		sessionCleaner: sessionCleaner,
+		healthTimeout:  cfg.Health.Timeout,
+		log:            log,
 	}, nil
 }
 
@@ -143,6 +157,12 @@ func (a *app) run(ctx context.Context) error {
 	g.Go(
 		func() error {
 			return a.relay.Run(ctx)
+		},
+	)
+
+	g.Go(
+		func() error {
+			return a.sessionCleaner.Run(ctx)
 		},
 	)
 

@@ -19,7 +19,7 @@ type Options struct {
 	JWTSigner       JWTSigner
 	OpaqueGenerator OpaqueGenerator
 	AccessTokenTTL  time.Duration
-	SessionTTL      time.Duration
+	SessionMaxAge   time.Duration
 	Log             *slog.Logger
 }
 
@@ -33,7 +33,7 @@ type Service struct {
 	jwtSigner       JWTSigner
 	opaqueGenerator OpaqueGenerator
 	accessTokenTTL  time.Duration
-	sessionTTL      time.Duration
+	sessionMaxAge   time.Duration
 	log             *slog.Logger
 }
 
@@ -48,7 +48,7 @@ func New(opts Options) *Service {
 		jwtSigner:       opts.JWTSigner,
 		opaqueGenerator: opts.OpaqueGenerator,
 		accessTokenTTL:  opts.AccessTokenTTL,
-		sessionTTL:      opts.SessionTTL,
+		sessionMaxAge:   opts.SessionMaxAge,
 		log:             opts.Log,
 	}
 }
@@ -97,7 +97,7 @@ type issuedSession struct {
 }
 
 func (s *Service) issueSession(userID uuid.UUID, now time.Time) (issuedSession, error) {
-	sess := session.NewSession(userID, s.sessionTTL, now)
+	sess := session.NewSession(userID, s.sessionMaxAge, now)
 
 	tokens, err := s.issueTokens(sess, now)
 	if err != nil {
