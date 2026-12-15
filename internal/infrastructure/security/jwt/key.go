@@ -3,12 +3,11 @@ package jwt
 import (
 	"crypto/rsa"
 	"crypto/sha256"
-	"crypto/x509"
 	"encoding/base64"
-	"encoding/pem"
-	"errors"
 	"fmt"
 	"math/big"
+
+	jwtgo "github.com/golang-jwt/jwt/v5"
 )
 
 const minKeyBits = 2048
@@ -20,22 +19,13 @@ type KeyPair struct {
 }
 
 func ParseKeyPair(privatePEM string) (KeyPair, error) {
-	block, _ := pem.Decode([]byte(privatePEM))
-	if block == nil {
-		return KeyPair{}, errors.New("private key: no pem block")
-	}
-
-	private, err := parseRSAPrivate(block)
+	private, err := jwtgo.ParseRSAPrivateKeyFromPEM([]byte(privatePEM))
 	if err != nil {
-		return KeyPair{}, fmt.Errorf("private key: %w", err)
+		return KeyPair{}, fmt.Errorf("parse RSA private key: %w", err)
 	}
 
 	if bits := private.N.BitLen(); bits < minKeyBits {
-		return KeyPair{}, fmt.Errorf("private key: rsa key is %d bits, minimum is %d", bits, minKeyBits)
-	}
-
-	if err := private.Validate(); err != nil {
-		return KeyPair{}, fmt.Errorf("private key: validate rsa key: %w", err)
+		return KeyPair{}, fmt.Errorf("RSA private key is %d bits, minimum is %d", bits, minKeyBits)
 	}
 
 	return KeyPair{
@@ -43,24 +33,6 @@ func ParseKeyPair(privatePEM string) (KeyPair, error) {
 		Private: private,
 		Public:  &private.PublicKey,
 	}, nil
-}
-
-func parseRSAPrivate(block *pem.Block) (*rsa.PrivateKey, error) {
-	if key, err := x509.ParsePKCS1PrivateKey(block.Bytes); err == nil {
-		return key, nil
-	}
-
-	parsed, err := x509.ParsePKCS8PrivateKey(block.Bytes)
-	if err != nil {
-		return nil, fmt.Errorf("parse private key: %w", err)
-	}
-
-	key, ok := parsed.(*rsa.PrivateKey)
-	if !ok {
-		return nil, fmt.Errorf("key type %T is not rsa", parsed)
-	}
-
-	return key, nil
 }
 
 func thumbprint(pub *rsa.PublicKey) string {
