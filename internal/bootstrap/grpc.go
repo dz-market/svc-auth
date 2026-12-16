@@ -6,7 +6,6 @@ import (
 	"log/slog"
 
 	"buf.build/go/protovalidate"
-	jwtgo "github.com/golang-jwt/jwt/v5"
 
 	phealth "github.com/dz-market/platform/grpc/health"
 	authv1 "github.com/dz-market/protobuf/gen/go/auth/api/v1"
@@ -43,14 +42,7 @@ func buildGRPC(
 	authHandler := handler.NewAuth(
 		handler.Options{
 			Service: authService,
-			PublicKeys: []handler.PublicKey{
-				{
-					ID:        accessToken.key.ID,
-					Algorithm: jwtgo.SigningMethodRS256.Alg(),
-					Key:       accessToken.key.Public,
-				},
-			},
-			Log: log,
+			Log:     log,
 		},
 	)
 
