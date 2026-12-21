@@ -12,6 +12,7 @@ require (
 	github.com/dz-market/platform/grpc v0.8.0
 	github.com/dz-market/platform/logctx v0.1.0
 	github.com/dz-market/platform/logger v0.7.0
+	github.com/dz-market/platform/resilience/retry v0.1.0
 	github.com/dz-market/platform/security/jwt v0.1.0
 	github.com/dz-market/platform/testkit v0.1.0
 	github.com/dz-market/platform/testkit/integration/postgres v0.1.0
