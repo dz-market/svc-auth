@@ -12,6 +12,7 @@ require (
 	github.com/dz-market/platform/grpc v0.8.0
 	github.com/dz-market/platform/logctx v0.1.0
 	github.com/dz-market/platform/logger v0.7.0
+	github.com/dz-market/platform/resilience/retry v0.1.0
 	github.com/dz-market/platform/security/jwt v0.1.0
 	github.com/dz-market/platform/testkit v0.1.0
 	github.com/dz-market/platform/testkit/integration/postgres v0.1.0
@@ -20,6 +21,7 @@ require (
 	github.com/dz-market/protobuf v0.10.0
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/grpc-ecosystem/go-grpc-middleware/v2 v2.3.4
+	github.com/hashicorp/vault/api v1.23.0
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/stretchr/testify v1.12.1
 	github.com/twmb/franz-go v1.22.4
@@ -76,7 +78,6 @@ require (
 	github.com/hashicorp/go-secure-stdlib/strutil v0.1.2 // indirect
 	github.com/hashicorp/go-sockaddr v1.0.7 // indirect
 	github.com/hashicorp/hcl v1.0.1-vault-7 // indirect
-	github.com/hashicorp/vault/api v1.23.0 // indirect
 	github.com/huandu/xstrings v1.5.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/jackc/pgerrcode v0.0.0-20250907135507-afb5586c32a6 // indirect

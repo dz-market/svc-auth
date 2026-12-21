@@ -73,6 +73,8 @@ github.com/dz-market/platform/logctx v0.1.0 h1:9Kk8Av+DR0/7Vxz9sU7qjdRdJ4Vr4rg3Q
 github.com/dz-market/platform/logctx v0.1.0/go.mod h1:EwduFz7/77zqRtaIVPpmyT36qtodXxuXkanVl8/0EWQ=
 github.com/dz-market/platform/logger v0.7.0 h1:kHZKngZTawQSl74tq8rn8OA4UiIArBMIIExPEpwfS/Q=
 github.com/dz-market/platform/logger v0.7.0/go.mod h1:UOyHb8D8Um9rvyTsofPA0uSTPvrWVJlA81gjiVsxFIk=
+github.com/dz-market/platform/resilience/retry v0.1.0 h1:9XawZhaesUVrGkIYKgkJ6n9FUwgAxD3N/JRtEzCcJKQ=
+github.com/dz-market/platform/resilience/retry v0.1.0/go.mod h1:ONkvG6HeJByNoMEmK60ZC3zdKZWm9YNAJpaDffnWdnY=
 github.com/dz-market/platform/security/jwt v0.1.0 h1:9jrRUZXhIQEva5C/C8YynnbEYK4cG4hmW7ylUyUNTQ0=
 github.com/dz-market/platform/security/jwt v0.1.0/go.mod h1:c8GiIdpzQPbyGG4o2+5B5/zHM3cnCPEPEPG96BEFxCU=
 github.com/dz-market/platform/testkit v0.1.0 h1:FXfjHVRb8rdU5Q6dxl7g/kY/10MGb2pIno558poMMEY=
