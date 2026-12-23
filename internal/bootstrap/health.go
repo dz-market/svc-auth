@@ -3,6 +3,7 @@ package bootstrap
 import (
 	"context"
 	"fmt"
+	"log/slog"
 
 	grpchealth "github.com/dz-market/platform/grpc/health"
 	"github.com/dz-market/platform/resilience/health"
@@ -10,7 +11,9 @@ import (
 	"github.com/dz-market/svc-auth/internal/config"
 )
 
-func buildHealth(cfg config.Health, pingPostgres func(context.Context) error) (*health.Checker, *grpchealth.Server, error) {
+func buildHealth(
+	cfg config.Health, pingPostgres func(context.Context) error, log *slog.Logger,
+) (*health.Checker, *grpchealth.Server, error) {
 	healthSrv := grpchealth.New()
 
 	checker, err := health.New(
@@ -19,7 +22,11 @@ func buildHealth(cfg config.Health, pingPostgres func(context.Context) error) (*
 			Timeout:           cfg.Timeout,
 			FailureThreshold:  cfg.FailureThreshold,
 			RecoveryThreshold: cfg.RecoveryThreshold,
-			OnReadyChange:     healthSrv.SetReady,
+			OnReadyChange: func(ready bool) {
+				healthSrv.SetReady(ready)
+
+				log.Info("service readiness changed", slog.Bool("ready", ready))
+			},
 		},
 	)
 	if err != nil {

@@ -114,7 +114,7 @@ func buildApp(
 		},
 	)
 
-	checker, healthServer, err := buildHealth(cfg.Health, postgresPool.Ping)
+	checker, healthServer, err := buildHealth(cfg.Health, postgresPool.Ping, log)
 	if err != nil {
 		return nil, err
 	}
