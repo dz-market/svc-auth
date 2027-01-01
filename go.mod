@@ -18,7 +18,7 @@ require (
 	github.com/dz-market/platform/testkit v0.1.0
 	github.com/dz-market/platform/testkit/integration/postgres v0.1.0
 	github.com/dz-market/platform/testkit/integration/redpanda v0.1.0
-	github.com/dz-market/platform/vault v0.7.0
+	github.com/dz-market/platform/vault v0.8.0
 	github.com/dz-market/protobuf v0.10.0
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/grpc-ecosystem/go-grpc-middleware/v2 v2.3.4
