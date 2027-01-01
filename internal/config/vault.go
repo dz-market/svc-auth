@@ -9,7 +9,7 @@ import (
 	"syscall"
 	"time"
 
-	vaultapi "github.com/hashicorp/vault/api"
+	"github.com/hashicorp/vault/api"
 
 	pconfig "github.com/dz-market/platform/config"
 	"github.com/dz-market/platform/resilience/retry"
@@ -24,12 +24,16 @@ func newVaultClient(env pconfig.Env) (*vault.Client, error) {
 		return nil, err
 	}
 
-	cfg := vaultapi.DefaultConfig()
-	cfg.Address = addr
-	cfg.AgentAddress = ""
-	cfg.MaxRetries = 0
+	client, err := vault.New(
+		vault.Options{
+			Address: addr,
+			OverrideConfig: func(cfg *api.Config) error {
+				cfg.MaxRetries = 0
 
-	client, err := vault.New(cfg)
+				return nil
+			},
+		},
+	)
 	if err != nil {
 		return nil, fmt.Errorf("create vault client: %w", err)
 	}
@@ -37,26 +41,24 @@ func newVaultClient(env pconfig.Env) (*vault.Client, error) {
 	return client, nil
 }
 
-func withVaultRetry(resolver pconfig.Resolver) pconfig.Resolver {
+func retryVault(ctx context.Context, operation func(context.Context) error) error {
 	opts := retry.Options{
 		Timeout:   30 * time.Second,
 		Jitter:    0.2,
 		Retryable: isRetryableVaultError,
 	}
 
-	return pconfig.ResolverFunc(
-		func(ctx context.Context, ref string) (any, error) {
-			return retry.Do(
-				ctx, opts, func(ctx context.Context) (any, error) {
-					return resolver.Resolve(ctx, ref)
-				},
-			)
+	_, err := retry.Do(
+		ctx, opts, func(ctx context.Context) (struct{}, error) {
+			return struct{}{}, operation(ctx)
 		},
 	)
+
+	return err
 }
 
 func isRetryableVaultError(err error) bool {
-	if respErr, ok := errors.AsType[*vaultapi.ResponseError](err); ok {
+	if respErr, ok := errors.AsType[*api.ResponseError](err); ok {
 		switch respErr.StatusCode {
 		case http.StatusTooManyRequests,
 			http.StatusInternalServerError,
