@@ -16,33 +16,32 @@ type tokens struct {
 }
 
 type access struct {
-	key      jwt.KeyPair
 	signer   *jwt.Signer
 	verifier *pjwt.Verifier
 }
 
 func buildTokens(cfg config.Tokens) (tokens, error) {
-	accessKey, err := jwt.ParseKeyPair(cfg.Access.PrivateKeyPEM)
-	if err != nil {
-		return tokens{}, fmt.Errorf("load access token key pair: %w", err)
-	}
-
 	accessSigner, err := jwt.NewSigner(
 		jwt.SignerOptions{
-			Key:      accessKey,
-			Issuer:   cfg.Access.Issuer,
-			Audience: cfg.Access.Audience,
+			KeySource: &cfg.Access.SigningKey,
+			Issuer:    cfg.Access.Issuer,
+			Audience:  cfg.Access.Audience,
 		},
 	)
 	if err != nil {
 		return tokens{}, fmt.Errorf("create access token signer: %w", err)
 	}
 
+	publicKeySource, err := jwt.NewPublicKeySource(&cfg.Access.SigningKey)
+	if err != nil {
+		return tokens{}, fmt.Errorf("create public key source: %w", err)
+	}
+
 	accessVerifier, err := pjwt.NewVerifier(
 		pjwt.VerifierOptions{
-			PublicKey: accessKey.Public,
-			Issuer:    cfg.Access.Issuer,
-			Audience:  cfg.Access.Audience,
+			PublicKeys: publicKeySource,
+			Issuer:     cfg.Access.Issuer,
+			Audience:   cfg.Access.Audience,
 		},
 	)
 	if err != nil {
@@ -57,7 +56,6 @@ func buildTokens(cfg config.Tokens) (tokens, error) {
 
 	return tokens{
 		access: access{
-			key:      accessKey,
 			signer:   accessSigner,
 			verifier: accessVerifier,
 		},

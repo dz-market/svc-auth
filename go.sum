@@ -61,8 +61,8 @@ github.com/docker/go-units v0.5.0 h1:69rxXcBk27SvSaaxTtLh/8llcHD8vYHT7WSdRZ/jvr4
 github.com/docker/go-units v0.5.0/go.mod h1:fgPhTUdO+D/Jk86RDLlptpiXQzgHJF7gydDDbaIK4Dk=
 github.com/dustin/go-humanize v1.1.0 h1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=
 github.com/dustin/go-humanize v1.1.0/go.mod h1:hc1CvRkJMsgxqjmjMQF3QNRAZBwY8AXBAzKYoSX9sFI=
-github.com/dz-market/platform/config v0.9.0 h1:dVgZSdKqVa2BvpUoU2Z8pcRRd76jYakmnjqZyCrwSKs=
-github.com/dz-market/platform/config v0.9.0/go.mod h1:A1r0DKKNs3L78Dc1B2GEJInwI0ogqcn/eX5Enckx0MY=
+github.com/dz-market/platform/config v0.10.0 h1:FgXDNG9qrmr/4SOZIVa4uSQirabzAtFWNs9+ymhqr5Y=
+github.com/dz-market/platform/config v0.10.0/go.mod h1:OO9SI1HyK9kl5eYwkeKZDKWN1RUZDwd6Al/wBpnWu3o=
 github.com/dz-market/platform/config/resolver/vault v0.2.0 h1:LEL560VptR+7uFxEg6pZzvM4s4Xg3cAvAO0NozezUxU=
 github.com/dz-market/platform/config/resolver/vault v0.2.0/go.mod h1:LSCHz9ytJ+I5RAS5pBPpEUHM8vQlKXS9I29Gmb8bn7M=
 github.com/dz-market/platform/database/postgres v0.8.0 h1:LAvWGLx+vH82uxBifMEWnJM/3Yxdwe3vwkcUZn0Y/sk=
@@ -77,8 +77,8 @@ github.com/dz-market/platform/resilience/health v0.1.0 h1:pj37mP5X9F6E+qNEiPGBRf
 github.com/dz-market/platform/resilience/health v0.1.0/go.mod h1:UrvgGkuMcmXyvBaQ0wj0G4fu4ZtmeGGObTybcSOTtvk=
 github.com/dz-market/platform/resilience/retry v0.1.0 h1:9XawZhaesUVrGkIYKgkJ6n9FUwgAxD3N/JRtEzCcJKQ=
 github.com/dz-market/platform/resilience/retry v0.1.0/go.mod h1:ONkvG6HeJByNoMEmK60ZC3zdKZWm9YNAJpaDffnWdnY=
-github.com/dz-market/platform/security/jwt v0.1.0 h1:9jrRUZXhIQEva5C/C8YynnbEYK4cG4hmW7ylUyUNTQ0=
-github.com/dz-market/platform/security/jwt v0.1.0/go.mod h1:c8GiIdpzQPbyGG4o2+5B5/zHM3cnCPEPEPG96BEFxCU=
+github.com/dz-market/platform/security/jwt v0.2.0 h1:ynEUWw+IE6f/wqEUcH4SI3+DE2mNooAsnOx8OhHm0NA=
+github.com/dz-market/platform/security/jwt v0.2.0/go.mod h1:SiJEIa7dNPw2ihiq7iRBZXV+6QBpP5dZXgcPltvdiZ0=
 github.com/dz-market/platform/testkit v0.1.0 h1:FXfjHVRb8rdU5Q6dxl7g/kY/10MGb2pIno558poMMEY=
 github.com/dz-market/platform/testkit v0.1.0/go.mod h1:OEBzTgYk8ai8DENPxp4460NwKdvj31IqI9fhUtXvwaQ=
 github.com/dz-market/platform/testkit/integration/postgres v0.1.0 h1:gSVavVAUAVanu0xeN7RHOnKjTlQ13gzPbJ7S17WOBAc=
@@ -123,8 +123,8 @@ github.com/go-sql-driver/mysql v1.6.0/go.mod h1:DCzpHaOWr8IXmIStZouvnhqoel9Qv2LB
 github.com/go-sql-driver/mysql v1.8.1/go.mod h1:wEBSXgmK//2ZFJyE+qWnIsVGmvmEKlqwuVSjsCm7DZg=
 github.com/go-test/deep v1.1.1 h1:0r/53hagsehfO4bzD2Pgr/+RgHqhmf+k1Bpse2cTu1U=
 github.com/go-test/deep v1.1.1/go.mod h1:5C2ZWiW0ErCdrYzpqxLbTX7MG14M9iiw8DgHncVwcsE=
-github.com/go-viper/mapstructure/v2 v2.5.0 h1:vM5IJoUAy3d7zRSVtIwQgBj7BiWtMPfmPEgAXnvj1Ro=
-github.com/go-viper/mapstructure/v2 v2.5.0/go.mod h1:oJDH3BJKyqBA2TXFhDsKDGDTlndYOZ6rGS0BRZIxGhM=
+github.com/go-viper/mapstructure/v2 v2.6.0 h1:UMNJPL8AWYJALWOsrdHf90VZIHi0WB1ICFrIlbUrtWs=
+github.com/go-viper/mapstructure/v2 v2.6.0/go.mod h1:oJDH3BJKyqBA2TXFhDsKDGDTlndYOZ6rGS0BRZIxGhM=
 github.com/goccy/go-yaml v1.19.2 h1:PmFC1S6h8ljIz6gMRBopkjP1TVT7xuwrButHID66PoM=
 github.com/goccy/go-yaml v1.19.2/go.mod h1:XBurs7gK8ATbW4ZPGKgcbrY1Br56PdM69F7LkFRi1kA=
 github.com/godbus/dbus/v5 v5.0.4/go.mod h1:xhWf0FNVPg57R7Z0UbKHbJfkEywrmjJnf7w5xrFpKfA=

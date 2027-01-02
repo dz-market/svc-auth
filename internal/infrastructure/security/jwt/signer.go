@@ -1,50 +1,48 @@
 package jwt
 
 import (
-	"crypto/rsa"
 	"errors"
 	"fmt"
 	"time"
 	"uuid"
 
 	jwtgo "github.com/golang-jwt/jwt/v5"
+
+	pjwt "github.com/dz-market/platform/security/jwt"
 )
 
-type Claims struct {
-	jwtgo.RegisteredClaims
-
-	SessionID uuid.UUID `json:"sid"`
-}
-
 type SignerOptions struct {
-	Key      KeyPair
-	Issuer   string
-	Audience []string
+	KeySource SigningKeySource
+	Issuer    string
+	Audience  []string
 }
 
 type Signer struct {
-	privateKey *rsa.PrivateKey
-	kid        string
-	issuer     string
-	audience   []string
+	keySource SigningKeySource
+	issuer    string
+	audience  []string
 }
 
 func NewSigner(opts SignerOptions) (*Signer, error) {
-	if opts.Key.Private == nil {
-		return nil, errors.New("private key is required")
+	if opts.KeySource == nil {
+		return nil, errors.New("signing key source is required")
 	}
 
 	return &Signer{
-		privateKey: opts.Key.Private,
-		kid:        opts.Key.ID,
-		issuer:     opts.Issuer,
-		audience:   opts.Audience,
+		keySource: opts.KeySource,
+		issuer:    opts.Issuer,
+		audience:  opts.Audience,
 	}, nil
 }
 
 func (s *Signer) Sign(userID, sessionID uuid.UUID, issuedAt, expiresAt time.Time) (string, error) {
+	key, ok := s.keySource.Get()
+	if !ok {
+		return "", ErrSigningKeyUnavailable
+	}
+
 	token := jwtgo.NewWithClaims(
-		jwtgo.SigningMethodRS256, Claims{
+		jwtgo.SigningMethodRS256, pjwt.Claims{
 			SessionID: sessionID,
 			RegisteredClaims: jwtgo.RegisteredClaims{
 				Issuer:    s.issuer,
@@ -58,9 +56,9 @@ func (s *Signer) Sign(userID, sessionID uuid.UUID, issuedAt, expiresAt time.Time
 		},
 	)
 
-	token.Header["kid"] = s.kid
+	token.Header["kid"] = key.ID
 
-	signed, err := token.SignedString(s.privateKey)
+	signed, err := token.SignedString(key.Private)
 	if err != nil {
 		return "", fmt.Errorf("sign token: %w", err)
 	}

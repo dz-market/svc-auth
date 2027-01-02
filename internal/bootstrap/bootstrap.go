@@ -20,7 +20,7 @@ func Run(ctx context.Context, version string) error {
 	ctx, stop := signal.NotifyContext(ctx, syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	cfg, err := config.Load(ctx)
+	cfg, cfgManager, err := config.Load(ctx)
 	if err != nil {
 		return err
 	}
@@ -87,7 +87,7 @@ func Run(ctx context.Context, version string) error {
 	}
 	defer kafkaProducerClient.Close()
 
-	application, err := buildApp(ctx, cfg, postgresPool, kafkaProducerClient, log)
+	application, err := buildApp(cfg, cfgManager, postgresPool, kafkaProducerClient, log)
 	if err != nil {
 		return err
 	}
