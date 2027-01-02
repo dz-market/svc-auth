@@ -12,6 +12,7 @@ import (
 	"github.com/twmb/franz-go/pkg/kgo"
 	"golang.org/x/sync/errgroup"
 
+	pconfig "github.com/dz-market/platform/config"
 	grpchealth "github.com/dz-market/platform/grpc/health"
 	"github.com/dz-market/platform/resilience/health"
 
@@ -26,6 +27,7 @@ import (
 )
 
 type app struct {
+	cfgManager     *pconfig.Manager
 	grpcServer     *server.Server
 	healthServer   *grpchealth.Server
 	checker        *health.Checker
@@ -36,8 +38,8 @@ type app struct {
 }
 
 func buildApp(
-	ctx context.Context, cfg config.Config, postgresPool *pgxpool.Pool,
-	kafkaProducerClient *kgo.Client, log *slog.Logger,
+	cfg config.Config, cfgManager *pconfig.Manager,
+	postgresPool *pgxpool.Pool, kafkaProducerClient *kgo.Client, log *slog.Logger,
 ) (*app, error) {
 	tokens, err := buildTokens(cfg.Tokens)
 	if err != nil {
@@ -54,11 +56,6 @@ func buildApp(
 			KeyLength:   cfg.Password.Argon2ID.KeyLength,
 			MaxInFlight: cfg.Password.Argon2ID.MaxInFlight,
 		},
-	)
-
-	log.InfoContext(
-		ctx, "access key loaded",
-		slog.String("kid", tokens.access.key.ID),
 	)
 
 	tx, err := manager.New(trmpgx.NewDefaultFactory(postgresPool))
@@ -114,7 +111,7 @@ func buildApp(
 		},
 	)
 
-	checker, healthServer, err := buildHealth(cfg.Health, postgresPool.Ping, log)
+	checker, healthServer, err := buildHealth(cfg.Health, cfgManager.Check, postgresPool.Ping, log)
 	if err != nil {
 		return nil, err
 	}
@@ -127,6 +124,7 @@ func buildApp(
 	healthServer.Register(grpcSrv.Registrar())
 
 	return &app{
+		cfgManager:     cfgManager,
 		grpcServer:     grpcSrv,
 		healthServer:   healthServer,
 		checker:        checker,
@@ -139,6 +137,12 @@ func buildApp(
 
 func (a *app) run(ctx context.Context) error {
 	g, ctx := errgroup.WithContext(ctx)
+
+	g.Go(
+		func() error {
+			return a.cfgManager.Run(ctx)
+		},
+	)
 
 	g.Go(
 		func() error {

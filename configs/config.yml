@@ -14,7 +14,7 @@ tokens:
         ttl: 15m
         issuer: svc-auth
         audience: [marketplace]
-        private_key: "${vault:transit/export/signing-key/access-token#keys.1}"
+        signing_key: "${vault:transit/export/signing-key/access-token#keys.1}"
     refresh:
         length: 32
 

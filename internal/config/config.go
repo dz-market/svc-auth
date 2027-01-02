@@ -5,6 +5,8 @@ import (
 	"time"
 
 	pconfig "github.com/dz-market/platform/config"
+
+	"github.com/dz-market/svc-auth/internal/infrastructure/security/jwt"
 )
 
 type Config struct {
@@ -72,10 +74,10 @@ type Tokens struct {
 }
 
 type Access struct {
-	TTL           time.Duration `validate:"required,gt=0"                yaml:"ttl"`
-	Issuer        string        `validate:"required"                     yaml:"issuer"`
-	Audience      []string      `validate:"required,min=1,dive,required" yaml:"audience"`
-	PrivateKeyPEM string        `validate:"required"                     yaml:"private_key"`
+	TTL        time.Duration               `validate:"required,gt=0"                yaml:"ttl"`
+	Issuer     string                      `validate:"required"                     yaml:"issuer"`
+	Audience   []string                    `validate:"required,min=1,dive,required" yaml:"audience"`
+	SigningKey pconfig.Ref[jwt.SigningKey] `validate:"required"                     yaml:"signing_key"`
 }
 
 type Refresh struct {

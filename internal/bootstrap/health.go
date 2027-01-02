@@ -12,7 +12,7 @@ import (
 )
 
 func buildHealth(
-	cfg config.Health, pingPostgres func(context.Context) error, log *slog.Logger,
+	cfg config.Health, checkConfig, pingPostgres func(context.Context) error, log *slog.Logger,
 ) (*health.Checker, *grpchealth.Server, error) {
 	healthSrv := grpchealth.New()
 
@@ -31,6 +31,10 @@ func buildHealth(
 	)
 	if err != nil {
 		return nil, nil, fmt.Errorf("create health checker: %w", err)
+	}
+
+	if err := checker.Register("config", health.DependencyOptions{}, checkConfig); err != nil {
+		return nil, nil, fmt.Errorf("register config manager health checker: %w", err)
 	}
 
 	if err := checker.Register("postgres", health.DependencyOptions{}, pingPostgres); err != nil {

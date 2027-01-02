@@ -6,7 +6,7 @@ require (
 	buf.build/go/protovalidate v1.4.1
 	github.com/avito-tech/go-transaction-manager/drivers/pgxv5/v2 v2.0.5
 	github.com/avito-tech/go-transaction-manager/trm/v2 v2.0.5
-	github.com/dz-market/platform/config v0.9.0
+	github.com/dz-market/platform/config v0.10.0
 	github.com/dz-market/platform/config/resolver/vault v0.2.0
 	github.com/dz-market/platform/database/postgres v0.8.0
 	github.com/dz-market/platform/grpc v0.9.0
@@ -14,7 +14,7 @@ require (
 	github.com/dz-market/platform/logger v0.7.0
 	github.com/dz-market/platform/resilience/health v0.1.0
 	github.com/dz-market/platform/resilience/retry v0.1.0
-	github.com/dz-market/platform/security/jwt v0.1.0
+	github.com/dz-market/platform/security/jwt v0.2.0
 	github.com/dz-market/platform/testkit v0.1.0
 	github.com/dz-market/platform/testkit/integration/postgres v0.1.0
 	github.com/dz-market/platform/testkit/integration/redpanda v0.1.0
@@ -66,7 +66,7 @@ require (
 	github.com/go-playground/locales v0.14.2 // indirect
 	github.com/go-playground/universal-translator v0.18.2 // indirect
 	github.com/go-playground/validator/v10 v10.30.6 // indirect
-	github.com/go-viper/mapstructure/v2 v2.5.0 // indirect
+	github.com/go-viper/mapstructure/v2 v2.6.0 // indirect
 	github.com/goccy/go-yaml v1.19.2 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.34.0 // indirect
